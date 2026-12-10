@@ -600,6 +600,33 @@ main {
   display: block;
 }
 
+/* "See more": same cut-corner shape, but dashed and quieter until hovered. */
+.project-btn.see-more {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-style: dashed;
+  background-color: transparent;   /* keeps the corner-cut line from the base style */
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.project-btn.see-more .arrow {
+  transition: transform 0.2s ease;
+}
+
+.project-btn.see-more:hover,
+.project-btn.see-more:focus-visible {
+  --edge: var(--accent);
+  color: var(--accent);
+  background-color: var(--panel);
+}
+
+.project-btn.see-more:hover .arrow,
+.project-btn.see-more:focus-visible .arrow {
+  transform: translateX(4px);
+}
+
 .project-btn:focus-visible,
 .tab:focus-visible,
 .action:focus-visible {
