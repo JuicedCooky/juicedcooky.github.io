@@ -1,0 +1,62 @@
+:root {
+  --bg: #faf8f3;          /* off white */
+  --line: #cbd7e1;        /* light blue */
+  --checker: #e6f1fb;     /* faint blue fill for alternating squares */
+  --parallax: 40px;       /* how far the grid can drift; keep in sync with PARALLAX in main.js */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+#grid {
+  position: fixed;
+  /* Extend past the viewport so drifting never reveals an edge. */
+  inset: calc(-1 * var(--parallax));
+  pointer-events: none;
+  overflow: hidden;
+  will-change: transform;
+}
+
+#checker {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image: repeating-conic-gradient(var(--checker) 0 25%, transparent 0 50%);
+}
+
+.line {
+  position: absolute;
+  background: var(--line);
+  will-change: transform;
+}
+
+.line.h {
+  left: 0;
+  width: 100%;
+  height: 1px;
+  transform: scaleX(0);
+}
+
+.line.v {
+  top: 0;
+  height: 100%;
+  width: 1px;
+  transform: scaleY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line.h { transform: scaleX(1); }
+  .line.v { transform: scaleY(1); }
+  #checker { opacity: 1; }
+}
