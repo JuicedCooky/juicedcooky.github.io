@@ -1,11 +1,26 @@
 :root {
-  --bg: #faf8f3;          /* off white */
+  --bg: #faf8f3;          /* off white; top-left of the gradient */
+  --bg-end: #e6e0f5;      /* lavender; bottom-right of the gradient */
   --line: #cbd7e1;        /* light blue */
-  --checker: #e6f1fb;     /* faint blue fill for alternating squares */
+  --cross-opacity: 0.4;   /* diagonal cross lines are fainter than the grid */
+  --checker: #e6f1fb;    /* faint blue fill for alternating squares */
   --parallax: 40px;       /* how far the grid can drift; keep in sync with PARALLAX in main.js */
   --ink: #1f2b38;         /* title text */
   --glitch-a: #ff4d6d;    /* glitch split colors */
   --glitch-b: #3fb6ff;
+
+  /* Projects dossier */
+  --accent: #2f6fb3;               /* highlighted text, active tab, selected project */
+  --accent-warm: #c2632d;          /* small status tags like [SELECTED] */
+  --muted: #5b6b7b;                /* secondary text */
+  --panel: rgba(250, 248, 243, 0.8);
+  --panel-strong: rgba(250, 248, 243, 0.92);
+  --panel-border: rgba(31, 43, 56, 0.22);
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 * {
@@ -17,9 +32,13 @@
 html,
 body {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
+  min-height: 100%;
+}
+
+body {
+  overflow-x: hidden;          /* the page scrolls vertically only */
+  /* Fixed so the gradient always spans exactly the screen, corner to corner. */
+  background: linear-gradient(to top left, var(--bg-end), var(--bg)) fixed;
 }
 
 #grid {
@@ -36,6 +55,15 @@ body {
   inset: 0;
   opacity: 0;
   background-image: repeating-conic-gradient(var(--checker) 0 25%, transparent 0 50%);
+}
+
+.cross {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  stroke: var(--line);
+  stroke-width: 1;
+  opacity: var(--cross-opacity);
 }
 
 .line {
@@ -187,8 +215,435 @@ header {
   100% { transform: translate(3px, -1px);  clip-path: inset(65% 0 10% 0); }
 }
 
+/* ---------- Projects ---------- */
+
+main {
+  position: relative;          /* sits above the fixed grid */
+  z-index: 1;
+}
+
+.projects {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(4rem, 12vh, 8rem) clamp(1rem, 4vw, 3rem) 6rem;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  scroll-margin-top: 1rem;
+}
+
+.section-head {
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.section-sub {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.crumbs {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.crumbs .sep {
+  margin: 0 0.35rem;
+}
+
+.projects-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+/* Corner brackets drawn with gradients, like targeting marks on a HUD. */
+.brackets {
+  --b-size: 14px;
+  --b-color: var(--ink);
+  position: relative;
+}
+
+.brackets::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--b-color), var(--b-color)) top left    / var(--b-size) 1.5px,
+    linear-gradient(var(--b-color), var(--b-color)) top left    / 1.5px var(--b-size),
+    linear-gradient(var(--b-color), var(--b-color)) top right   / var(--b-size) 1.5px,
+    linear-gradient(var(--b-color), var(--b-color)) top right   / 1.5px var(--b-size),
+    linear-gradient(var(--b-color), var(--b-color)) bottom left / var(--b-size) 1.5px,
+    linear-gradient(var(--b-color), var(--b-color)) bottom left / 1.5px var(--b-size),
+    linear-gradient(var(--b-color), var(--b-color)) bottom right/ var(--b-size) 1.5px,
+    linear-gradient(var(--b-color), var(--b-color)) bottom right/ 1.5px var(--b-size);
+  background-repeat: no-repeat;
+}
+
+/* Dossier panel */
+
+.dossier {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(6px);
+}
+
+.dossier-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(31, 43, 56, 0.04);
+}
+
+.dossier-title {
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dossier-stack {
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.dossier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.action {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--ink);
+  background: var(--panel-strong);
+  color: var(--ink);
+  font: 700 0.72rem/1 var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.action:hover,
+.action:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.action[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.dossier-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  gap: 1.75rem;
+  padding: 1.75rem 1.4rem 1.6rem;
+}
+
+/* Preview area: blueprint grid with an image, or a placeholder until there is one. */
+
+.preview {
+  --b-color: var(--accent);
+  min-height: 340px;
+  display: grid;
+  place-items: center;
+  background-color: rgba(47, 111, 179, 0.04);
+  background-image:
+    linear-gradient(rgba(47, 111, 179, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 111, 179, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.preview img {
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+.preview-placeholder {
+  text-align: center;
+  color: var(--accent);
+}
+
+.preview-placeholder .big {
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.35;
+}
+
+.preview-placeholder .small {
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+}
+
+/* Details column */
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.tab {
+  padding: 0.35rem 0 0.5rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--muted);
+  font: 400 0.78rem/1 var(--font-mono);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.stat {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-strong);
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.stat-value {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.meter {
+  height: 6px;
+  margin-top: 0.5rem;
+  border: 1px solid var(--panel-border);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.detail-box {
+  border: 1px solid var(--panel-border);
+  background: var(--panel-strong);
+}
+
+.detail-head {
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(31, 43, 56, 0.04);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.detail-content {
+  padding: 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.detail-content ul,
+.detail-content ol {
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.detail-content .item-title {
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.detail-content .item-title::before {
+  content: "– ";
+}
+
+.detail-content .item-text {
+  padding-left: 1.1rem;
+  color: var(--ink);
+}
+
+.detail-content .step-num {
+  color: var(--accent);
+  font-weight: 700;
+  margin-right: 0.5rem;
+}
+
+.detail-content .log {
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+.detail-content .log b {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+/* Project selector */
+
+.project-list {
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.project-btn {
+  --cut: 12px;
+  --edge: var(--panel-border);
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem 0.85rem;
+  border: 1px solid var(--edge);
+  /* Cut bottom-right corner, with a line drawn along the cut. */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  background:
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--edge) calc(50% - 1px) calc(50% + 0.5px), transparent calc(50% + 0.5px))
+      bottom right / var(--cut) var(--cut) no-repeat,
+    var(--panel);
+  color: var(--ink);
+  font: 400 0.8rem/1.35 var(--font-mono);
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background-color 0.2s ease;
+}
+
+.project-btn:hover {
+  --edge: var(--ink);
+}
+
+.project-btn .num {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.project-btn .name {
+  display: block;
+  font-weight: 700;
+}
+
+.project-btn .tag {
+  display: none;
+  color: var(--accent-warm);
+  font-size: 0.72rem;
+}
+
+.project-btn[aria-current="true"] {
+  --edge: var(--accent);
+  border-width: 1.5px;
+  box-shadow: inset 0 0 0 1px rgba(47, 111, 179, 0.15);
+}
+
+.project-btn[aria-current="true"] .num {
+  color: var(--accent);
+}
+
+.project-btn[aria-current="true"] .tag {
+  display: block;
+}
+
+.project-btn:focus-visible,
+.tab:focus-visible,
+.action:focus-visible {
+  outline: 2px solid var(--glitch-b);
+  outline-offset: 2px;
+}
+
+/* Starting state for the reveal; projects.js plays it when the section scrolls into view. */
+@media (prefers-reduced-motion: no-preference) {
+  .projects .section-head,
+  .project-list li { opacity: 0; }
+  /* -10px leaves room for the corner brackets, which sit just outside the panel. */
+  .dossier { clip-path: inset(-10px 100% -10px -10px); }
+}
+
+@media (max-width: 1000px) {
+  .projects-layout {
+    grid-template-columns: 1fr;
+  }
+
+  /* Selector moves above the dossier as a row of tabs. */
+  .project-list {
+    order: -1;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .dossier-body {
+    grid-template-columns: 1fr;
+  }
+
+  .preview {
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .line.h { transform: scaleX(1); }
   .line.v { transform: scaleY(1); }
-  #checker { opacity: 1; }
 }

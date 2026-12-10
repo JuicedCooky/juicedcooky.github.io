@@ -14,7 +14,7 @@
     <div id="checker"></div>
   </div>
 
-  <header>
+  <header id="home">
     <h1 id="title" aria-label="Alan Zheng">Alan Zheng</h1>
 
     <nav id="menu" aria-label="Main">
@@ -24,8 +24,48 @@
     </nav>
   </header>
 
+  <main>
+    <section id="projects" class="projects" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title" class="section-title">Top Projects</h2>
+        <p class="section-sub">// PROJECT ARCHIVE // <span class="accent">SYSTEM: ACTIVE</span></p>
+        <p class="crumbs">HOME <span class="sep">&gt;</span> PROJECTS <span class="sep">&gt;</span> <span id="crumb-current"></span></p>
+      </div>
+
+      <div class="projects-layout">
+        <article class="dossier brackets" id="dossier" aria-live="polite">
+          <div class="dossier-inner" id="dossier-inner">
+            <div class="dossier-head">
+              <div>
+                <h3 class="dossier-title" id="p-title"></h3>
+                <p class="dossier-stack" id="p-stack"></p>
+              </div>
+              <div class="dossier-actions" id="p-actions"></div>
+            </div>
+
+            <div class="dossier-body">
+              <div class="preview brackets" id="p-preview"></div>
+
+              <div class="details">
+                <div class="tabs" role="tablist" aria-label="Project details" id="p-tabs"></div>
+                <div class="stats" id="p-stats"></div>
+                <div class="detail-box">
+                  <div class="detail-head" id="p-detail-head"></div>
+                  <div class="detail-content" id="p-detail" role="tabpanel"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <ol class="project-list" id="project-list" aria-label="Projects"></ol>
+      </div>
+    </section>
+  </main>
+
   <script type="module" src="main.js"></script>
   <script type="module" src="title.js"></script>
   <script type="module" src="menu.js"></script>
+  <script type="module" src="projects.js"></script>
 </body>
 </html>
