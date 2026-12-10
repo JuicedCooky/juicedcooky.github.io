@@ -3,6 +3,9 @@
   --line: #cbd7e1;        /* light blue */
   --checker: #e6f1fb;     /* faint blue fill for alternating squares */
   --parallax: 40px;       /* how far the grid can drift; keep in sync with PARALLAX in main.js */
+  --ink: #1f2b38;         /* title text */
+  --glitch-a: #ff4d6d;    /* glitch split colors */
+  --glitch-b: #3fb6ff;
 }
 
 * {
@@ -53,6 +56,135 @@ body {
   height: 100%;
   width: 1px;
   transform: scaleY(0);
+}
+
+/* ---------- Title ---------- */
+
+header {
+  position: relative;          /* sits above the fixed grid */
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(2rem, 8vh, 5rem);
+}
+
+/* ---------- Menu ---------- */
+
+#menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.menu-item {
+  position: relative;
+  display: block;
+  padding: 0.7rem 1.6rem;
+  font-family: "Roboto Mono", monospace;
+  font-weight: 700;
+  font-size: clamp(0.9rem, 1.6vw, 1.05rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+/* The rectangle is its own layer so it can grow without squashing the text. */
+.menu-item .box {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  transition: background-color 0.2s ease;
+}
+
+.menu-item .label {
+  position: relative;
+  display: inline-block;
+}
+
+.menu-item:hover .box,
+.menu-item:focus-visible .box {
+  background: var(--checker);
+}
+
+.menu-item[aria-current="page"] .box {
+  background: var(--ink);
+}
+
+.menu-item[aria-current="page"] {
+  color: var(--bg);
+}
+
+.menu-item:focus-visible {
+  outline: 2px solid var(--glitch-b);
+  outline-offset: 3px;
+}
+
+/* Starting state for the intro; menu.js grows the boxes in from their left edge. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item .box   { clip-path: inset(0 100% 0 0); }
+  .menu-item .label { opacity: 0; }
+}
+
+#title {
+  font-family:  "family=Roboto+Mono:wght@700", monospace;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  user-select: none;
+}
+
+#title .char {
+  position: relative;
+  display: inline-block;
+  min-width: 0.3em;            /* keeps the space from collapsing */
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+/* Chromatic-split glitch layers, only while the title is glitching. */
+#title .char::before,
+#title .char::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#title.glitching .char::before {
+  opacity: 0.8;
+  color: var(--glitch-a);
+  animation: glitch-a 0.35s steps(2, end) infinite;
+}
+
+#title.glitching .char::after {
+  opacity: 0.8;
+  color: var(--glitch-b);
+  animation: glitch-b 0.3s steps(2, end) infinite reverse;
+}
+
+@keyframes glitch-a {
+  0%   { transform: translate(-3px, 1px);  clip-path: inset(10% 0 60% 0); }
+  25%  { transform: translate(3px, -1px);  clip-path: inset(55% 0 20% 0); }
+  50%  { transform: translate(-2px, 0);    clip-path: inset(30% 0 45% 0); }
+  75%  { transform: translate(2px, 2px);   clip-path: inset(75% 0 5% 0); }
+  100% { transform: translate(-3px, 1px);  clip-path: inset(10% 0 60% 0); }
+}
+
+@keyframes glitch-b {
+  0%   { transform: translate(3px, -1px);  clip-path: inset(65% 0 10% 0); }
+  25%  { transform: translate(-3px, 1px);  clip-path: inset(15% 0 70% 0); }
+  50%  { transform: translate(2px, 0);     clip-path: inset(40% 0 35% 0); }
+  75%  { transform: translate(-2px, -2px); clip-path: inset(5% 0 80% 0); }
+  100% { transform: translate(3px, -1px);  clip-path: inset(65% 0 10% 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
