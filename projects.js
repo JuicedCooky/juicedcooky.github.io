@@ -147,6 +147,25 @@ function renderPreview(p) {
   els.preview.replaceChildren(slideshow.root);
 }
 
+// Screenshots can be images or short looping videos (.webm / .mp4).
+const isVideo = (src) => /\.(webm|mp4)(\?.*)?$/i.test(src);
+
+function createMedia(src, label) {
+  if (isVideo(src)) {
+    const v = el("video");
+    v.src = src;
+    v.muted = true;                   // muted + playsinline lets browsers autoplay it
+    v.playsInline = true;
+    v.setAttribute("aria-label", label);
+    return v;
+  }
+  const img = el("img");
+  img.src = src;
+  img.alt = label;
+  img.draggable = false;
+  return img;
+}
+
 function createSlideshow(images, name) {
   const n = images.length;
   const root = el("div", "slideshow");
@@ -158,13 +177,16 @@ function createSlideshow(images, name) {
     const btn = el("button", "preview-zoom slide");
     btn.type = "button";
     btn.setAttribute("aria-label", `Expand ${name} screenshot ${i + 1} of ${n}`);
-    const img = el("img");
-    img.src = src;
-    img.alt = `${name} screenshot ${i + 1}`;
-    img.draggable = false;
-    btn.append(img, el("span", "zoom-hint", "⤢ EXPAND"));
+    const label = `${name} screenshot ${i + 1}`;
+    const media = createMedia(src, label);
+    if (isVideo(src)) {
+      media.loop = true;
+      media.autoplay = !reduceMotion && i === 0;   // others start when they slide in
+      media.preload = "auto";
+    }
+    btn.append(media, el("span", "zoom-hint", "⤢ EXPAND"));
     btn.addEventListener("click", () => {
-      if (!swiped) openLightbox(src, img.alt);
+      if (!swiped) openLightbox(src, label);
     });
     return btn;
   };
@@ -180,7 +202,25 @@ function createSlideshow(images, name) {
   const clone = makeSlide(images[0], 0);
   clone.tabIndex = -1;
   clone.setAttribute("aria-hidden", "true");
+  const cloneVideo = clone.querySelector("video");
+  if (cloneVideo) cloneVideo.autoplay = false;   // only seen mid-slide; shows its first frame
   track.append(clone);
+
+  const videoAt = (i) => slides[i].querySelector("video");
+
+  // Restart the clip on the slide coming in; pause the rest so only one decodes at a time.
+  function playActive() {
+    slides.forEach((s, i) => {
+      const v = s.querySelector("video");
+      if (!v) return;
+      if (i === index && !reduceMotion) {
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
+    });
+  }
 
   // Controls: ← dots counter →
   const controls = el("div", "slide-controls");
@@ -241,6 +281,7 @@ function createSlideshow(images, name) {
     }
     index = ((to % n) + n) % n;
     update();
+    playActive();
     moveTo(target).then(() => {
       if (target === n) place(0);       // landed on the copy: swap to the real first slide
       busy = false;
@@ -250,8 +291,17 @@ function createSlideshow(images, name) {
 
   function schedule() {
     clearTimeout(timer);
-    if (!reduceMotion && holds.size === 0) timer = setTimeout(() => go(index + 1), SLIDE_INTERVAL);
+    if (reduceMotion || holds.size > 0) return;
+    // A video slide stays up for one full play-through (or the usual interval, if longer).
+    const v = videoAt(index);
+    const wait = v && Number.isFinite(v.duration) ? Math.max(SLIDE_INTERVAL, v.duration * 1000) : SLIDE_INTERVAL;
+    timer = setTimeout(() => go(index + 1), wait);
   }
+
+  // A clip's length is only known once it has loaded; re-time if it's the one showing.
+  slides.forEach((s, i) => {
+    s.querySelector("video")?.addEventListener("loadedmetadata", () => i === index && schedule());
+  });
 
   const hold = (reason) => {
     holds.add(reason);
@@ -372,11 +422,22 @@ function select(i) {
 
 const lightbox = $("lightbox");
 const lightboxImg = $("lightbox-img");
+const lightboxVideo = $("lightbox-video");
 let closing = false;
 
 function openLightbox(src, alt) {
-  lightboxImg.src = src;
-  lightboxImg.alt = alt;
+  const video = isVideo(src);
+  lightboxImg.hidden = video;
+  lightboxVideo.hidden = !video;
+  if (video) {
+    lightboxImg.removeAttribute("src");
+    lightboxVideo.src = src;
+    lightboxVideo.setAttribute("aria-label", alt);
+    lightboxVideo.play().catch(() => {});
+  } else {
+    lightboxImg.src = src;
+    lightboxImg.alt = alt;
+  }
   closing = false;
   slideshow?.hold("lightbox");
   lightbox.showModal();
@@ -393,6 +454,9 @@ async function closeLightbox() {
     await animate(lightbox, { opacity: [1, 0], scale: [1, 0.96] }, { duration: 0.18, ease: "easeIn" });
   }
   lightbox.close();
+  lightboxVideo.pause();
+  lightboxVideo.removeAttribute("src");   // stop it downloading in the background
+  lightboxVideo.load();
   document.documentElement.style.overflow = "";
   slideshow?.release("lightbox");
 }

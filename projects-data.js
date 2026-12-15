@@ -53,7 +53,7 @@ export const PROJECTS = [
     id: "continual_learning_thesis",
     name: "Continual Learning Thesis",
     stack: "ML Research // Python",
-    image: ["project_assets/thesis/tsne-2d.gif","project_assets/thesis/tsne-3d.gif"],
+    image: ["project_assets/thesis/tsne-2d.webm","project_assets/thesis/tsne-3d.webm"],
     links: [
       { label: "GitHub repo", href: "https://github.com/JuicedCooky/thesis" },
       { label: "Demo", href: "https://juicedcooky.github.io/thesis_ui_v2/" },

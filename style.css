@@ -466,7 +466,8 @@ main {
   cursor: zoom-in;
 }
 
-.preview-zoom img {
+.preview-zoom img,
+.preview-zoom video {
   display: block;
   width: 100%;
   height: auto;
@@ -532,7 +533,8 @@ main {
   height: 100%;
 }
 
-.slide img {
+.slide img,
+.slide video {
   width: 100%;
   height: 100%;
   object-fit: contain;            /* whole screenshot visible, letterboxed if needed */
@@ -618,7 +620,8 @@ main {
   backdrop-filter: blur(4px);
 }
 
-.lightbox img {
+.lightbox img,
+.lightbox video {
   display: block;
   max-width: 94vw;
   max-height: 88vh;
@@ -627,6 +630,15 @@ main {
   border: 1px solid var(--panel-border);
   background: var(--bg);
   cursor: zoom-out;
+}
+
+.lightbox video {
+  cursor: default;               /* clicks go to the video controls, not closing */
+}
+
+/* `display: block` above would otherwise override the hidden attribute. */
+.lightbox [hidden] {
+  display: none;
 }
 
 .lightbox-close {
