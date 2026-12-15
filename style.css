@@ -952,3 +952,80 @@ main {
   .line.h { transform: scaleX(1); }
   .line.v { transform: scaleY(1); }
 }
+
+/* ---------- Snake mode ---------- */
+
+.snake-toggle {
+  position: fixed;
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  z-index: 20;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  background: none;
+  font: 700 0.8rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.snake-toggle .box {
+  position: absolute;
+  inset: 0;
+  background: var(--panel-strong);
+  border: 1.5px solid var(--ink);
+  transition: background-color 0.2s ease;
+}
+
+.snake-toggle .label {
+  position: relative;
+}
+
+.snake-toggle:hover .box,
+.snake-toggle:focus-visible .box {
+  background: var(--checker);
+}
+
+.snake-toggle[aria-pressed="true"] {
+  color: var(--bg);
+}
+
+.snake-toggle[aria-pressed="true"] .box {
+  background: var(--ink);
+}
+
+.snake-toggle:focus-visible {
+  outline: 2px solid var(--glitch-b);
+  outline-offset: 3px;
+}
+
+.snake-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;        /* clicks and scrolling go to the page underneath */
+}
+
+.snake-hint {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(4rem, 8vh, 5rem);
+  z-index: 20;
+  max-width: calc(100vw - 2rem);
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-strong);
+  font: 700 0.75rem/1.4 var(--font-mono);
+  color: var(--ink);
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.snake-hint.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
