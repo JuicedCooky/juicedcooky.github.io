@@ -5,97 +5,85 @@
      id          short slug, shown in the breadcrumb as ID.SYS
      name        title
      stack       subtitle (platform // language)
-     image       optional path to a screenshot; a placeholder shows if omitted
+     image       optional screenshot path, or a list of paths for a slideshow;
+                 paths are relative to index.html, with forward slashes;
+                 a placeholder shows if omitted
      links       buttons in the header; href "" shows the button disabled
      stats       cards; "meter" (0..1) adds a progress bar
      architecture, edgeCases, logs   content for the three tabs
 ------------------------------------------------------------------- */
 export const PROJECTS = [
   {
-    id: "gunpla_tracker",
-    name: "Gunpla Tracker",
-    stack: "Native Android // Kotlin",
-    image: "",
+    id: "gta_livability_index",
+    name: "GTA Livability Index",
+    stack: "Web // Python + JavaScript",
+    image: ["project_assets/value_index/livability.png","project_assets/value_index/traffic.png"],
     links: [
-      { label: "GitHub repo", href: "" },
-      { label: "Design doc", href: "" },
-      { label: "Demo", href: "" },
+      { label: "GitHub repo", href: "https://github.com/JuicedCooky/value_index" },
+      { label: "Demo", href: "https://juicedcooky.github.io/value_index/" },
     ],
     stats: [
-      { label: "Dataset", value: "2,317 model kits", meter: 0.7 },
-      { label: "Test coverage", value: "47 JVM unit tests" },
-      { label: "Pipeline", value: "4x parallel offscreen WebView workers" },
-      { label: "Rate limiting", value: "Jittered backoff" },
-      { label: "Translation", value: "On-device ML Kit + fuzzy bigram match" },
+      { label: "Backend", value: "None, static site" },
+      { label: "Data pipeline", value: "Python medallion (pandas, GeoPandas)" },
+      { label: "511 scan", value: "360 events, 146 GTA (1 real run)" },
+      { label: "ETL cadence", value: "15-min + weekly (GitHub Actions)" },
+      { label: "Traffic tiles", value: "TomTom, free-tier, on-demand" },
     ],
     architecture: [
-      "Scheduler queues kits to look up",
-      "Offscreen WebView workers fetch store pages in parallel",
-      "Parser extracts prices and normalises currency",
-      "Results cached locally and shown in the catalogue",
+      "Weekly pipeline turns Census/OSM data into static files",
+      "15-min GitHub Actions job polls Ontario 511 traffic API",
+      "Browser loads static files, scores municipalities live",
+      "TomTom tiles load on demand within the visible area",
+      "Browser finds user's municipality via local geolocation",
     ],
     edgeCases: [
-      { title: "Cloudflare bypass", text: "TLS fingerprint mismatch, resolved via native UA and request pacing." },
-      { title: "DOM extraction", text: "Structural link traversal instead of relying on obfuscated CSS classes." },
-      { title: "Price parsing", text: "Multi-currency regex extraction with median-based outlier filtering." },
+      { title: "Deploy race", text: "Diagnosed a GitHub Pages deploy race serving stale JS, fixed with commit-stamped asset versioning in CI." },
+      { title: "Silent API failure", text: "Found an undocumented TomTom 401 that bypassed key-error handling, then added explicit handling for it." },
+      { title: "Outlier-proof scoring", text: "Pydantic v2 build-failing checks and winsorized min-max scaling stop outliers from skewing rankings." },
+      { title: "Privacy-preserving geolocation", text: "Found a user's municipality entirely client-side with a hand-written ray-casting point-in-polygon test." },
     ],
     logs: [
-      ["boot", "scheduler online, 4 workers"],
-      ["fetch", "batch 12/40 complete"],
-      ["parse", "3 outliers dropped (median filter)"],
-      ["cache", "2,317 kits indexed"],
+      ["fetch", "511 scan: 360 events, 146 in GTA"],
+      ["build", "pipeline -> static topojson + parquet"],
+      ["cache", "stale js cleared via asset versioning"],
+      ["geo", "municipality resolved client-side"],
     ],
   },
   {
-    id: "price_compare",
-    name: "Price Compare Extension",
-    stack: "Browser extension // TypeScript",
-    image: "",
+    id: "continual_learning_thesis",
+    name: "Continual Learning Thesis",
+    stack: "ML Research // Python",
+    image: ["project_assets/thesis/tsne-2d.gif","project_assets/thesis/tsne-3d.gif"],
     links: [
-      { label: "GitHub repo", href: "" },
-      { label: "Demo", href: "" },
+      { label: "GitHub repo", href: "https://github.com/JuicedCooky/thesis" },
+      { label: "Demo", href: "https://juicedcooky.github.io/thesis_ui_v2/" },
     ],
     stats: [
-      { label: "Status", value: "Placeholder", meter: 0.4 },
-      { label: "Stores", value: "TBD" },
-      { label: "Stack", value: "TBD" },
-      { label: "Users", value: "TBD" },
+      { label: "Datasets", value: "10+ domains benchmarked" },
+      { label: "Error reduction", value: "50% lower vs baseline", meter: 0.5 },
+      { label: "Methods tested", value: "5+ methods (LoRA, OGD, Replay...)" },
+      { label: "Training", value: "Distributed, Slurm + PyTorch" },
+      { label: "Deployment", value: "Docker + AWS Lambda/ECR" },
     ],
-    architecture: ["Placeholder step one", "Placeholder step two", "Placeholder step three"],
-    edgeCases: [{ title: "Placeholder", text: "Describe an interesting problem this project solved." }],
-    logs: [["info", "placeholder log line"]],
-  },
-  {
-    id: "net_telemetry",
-    name: "Network Telemetry Engine",
-    stack: "Backend // TBD",
-    image: "",
-    links: [{ label: "GitHub repo", href: "" }],
-    stats: [
-      { label: "Status", value: "Placeholder", meter: 0.25 },
-      { label: "Throughput", value: "TBD" },
-      { label: "Stack", value: "TBD" },
-      { label: "Latency", value: "TBD" },
+    architecture: [
+      "Domain datasets feed into benchmark evaluation pipeline",
+      "Training distributes across HPC cluster via Slurm",
+      "Trained models containerized for portable deployment",
+      "Lambda serves containerized models via REST API",
+      "Results flow into automated visualization dashboard",
     ],
-    architecture: ["Placeholder step one", "Placeholder step two"],
-    edgeCases: [{ title: "Placeholder", text: "Describe an interesting problem this project solved." }],
-    logs: [["info", "placeholder log line"]],
-  },
-  {
-    id: "mem_cache_bench",
-    name: "Memory Cache Benchmark",
-    stack: "Systems // TBD",
-    image: "",
-    links: [{ label: "GitHub repo", href: "" }],
-    stats: [
-      { label: "Status", value: "Placeholder", meter: 0.55 },
-      { label: "Workloads", value: "TBD" },
-      { label: "Stack", value: "TBD" },
-      { label: "Result", value: "TBD" },
+    edgeCases: [
+      { title: "Self-configuring GPU setup", text: "Entrypoint auto-detects GPU across native/WSL2/nvidia-smi hosts and installs the matching PyTorch build." },
+      { title: "Cost-safety guardrails", text: "Built automated AWS Budgets and IAM policies to cap concurrency and guard against malicious traffic spikes." },
+      { title: "Portable image distribution", text: "Published versioned Docker Hub images with a compose layer for single-command deployment anywhere." },
+      { title: "Distributed training at scale", text: "Orchestrated distributed HPC training (Slurm + PyTorch Distributed) to speed convergence across 10+ datasets." },
     ],
-    architecture: ["Placeholder step one", "Placeholder step two"],
-    edgeCases: [{ title: "Placeholder", text: "Describe an interesting problem this project solved." }],
-    logs: [["info", "placeholder log line"]],
+    logs: [
+      ["bench", "10+ domains, 50% lower error"],
+      ["train", "distributed via Slurm + PyTorch"],
+      ["deploy", "docker + aws lambda/ecr"],
+      ["viz", "metrics -> dashboard pipeline"],
+    ],
   },
 ];
 

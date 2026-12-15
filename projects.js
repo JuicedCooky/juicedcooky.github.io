@@ -99,16 +99,7 @@ function renderDossier() {
     })
   );
 
-  if (p.image) {
-    const img = el("img");
-    img.src = p.image;
-    img.alt = `${p.name} screenshot`;
-    els.preview.replaceChildren(img);
-  } else {
-    const ph = el("div", "preview-placeholder");
-    ph.append(el("div", "big", pad(current + 1)), el("div", "small", "PREVIEW // PENDING"));
-    els.preview.replaceChildren(ph);
-  }
+  renderPreview(p);
 
   els.stats.replaceChildren(
     ...p.stats.map(({ label, value, meter }) => {
@@ -127,6 +118,187 @@ function renderDossier() {
 
   renderTabs();
   renderDetail();
+}
+
+/* Preview slideshow ------------------------------------------------ */
+
+const SLIDE_INTERVAL = 4500;          // ms each screenshot stays before sliding on
+const SLIDE_DURATION = 0.7;           // seconds for the slide itself
+const SLIDE_EASE = [0.65, 0, 0.35, 1];
+
+let slideshow = null;                 // the live slideshow, so it can be paused or torn down
+
+function renderPreview(p) {
+  slideshow?.destroy();
+  slideshow = null;
+
+  // `image` may be one path or a list of paths.
+  const images = (Array.isArray(p.image) ? p.image : [p.image]).filter(Boolean);
+  els.preview.classList.toggle("has-image", images.length > 0);
+
+  if (!images.length) {
+    const ph = el("div", "preview-placeholder");
+    ph.append(el("div", "big", pad(current + 1)), el("div", "small", "PREVIEW // PENDING"));
+    els.preview.replaceChildren(ph);
+    return;
+  }
+
+  slideshow = createSlideshow(images, p.name);
+  els.preview.replaceChildren(slideshow.root);
+}
+
+function createSlideshow(images, name) {
+  const n = images.length;
+  const root = el("div", "slideshow");
+  const viewport = el("div", "slides-viewport");
+  const track = el("div", "slides-track");
+  let swiped = false;
+
+  const makeSlide = (src, i) => {
+    const btn = el("button", "preview-zoom slide");
+    btn.type = "button";
+    btn.setAttribute("aria-label", `Expand ${name} screenshot ${i + 1} of ${n}`);
+    const img = el("img");
+    img.src = src;
+    img.alt = `${name} screenshot ${i + 1}`;
+    img.draggable = false;
+    btn.append(img, el("span", "zoom-hint", "⤢ EXPAND"));
+    btn.addEventListener("click", () => {
+      if (!swiped) openLightbox(src, img.alt);
+    });
+    return btn;
+  };
+
+  const slides = images.map(makeSlide);
+  track.append(...slides);
+  viewport.append(track);
+  root.append(viewport);
+
+  if (n < 2) return { root, destroy() {}, hold() {}, release() {} };
+
+  // A copy of the first slide at the end, so last → first keeps sliding forward.
+  const clone = makeSlide(images[0], 0);
+  clone.tabIndex = -1;
+  clone.setAttribute("aria-hidden", "true");
+  track.append(clone);
+
+  // Controls: ← dots counter →
+  const controls = el("div", "slide-controls");
+  const prev = el("button", "slide-arrow", "←");
+  const next = el("button", "slide-arrow", "→");
+  prev.type = next.type = "button";
+  prev.setAttribute("aria-label", "Previous screenshot");
+  next.setAttribute("aria-label", "Next screenshot");
+  const dotsWrap = el("div", "slide-dots");
+  const dots = images.map((_, i) => {
+    const d = el("button", "slide-dot");
+    d.type = "button";
+    d.setAttribute("aria-label", `Show screenshot ${i + 1}`);
+    d.addEventListener("click", () => go(i));
+    return d;
+  });
+  dotsWrap.append(...dots);
+  const counter = el("span", "slide-counter");
+  controls.append(prev, dotsWrap, counter, next);
+  root.append(controls);
+
+  let index = 0;
+  let busy = false;
+  let timer = null;
+  const holds = new Set();            // reasons auto-advance is paused: hover, focus, lightbox, hidden
+
+  // Track position in slides (0 = first). Driven directly so instant jumps and animations never disagree.
+  let pos = 0;
+  const place = (v) => {
+    pos = v;
+    track.style.transform = `translateX(${-v * 100}%)`;
+  };
+  const moveTo = (to) => {
+    if (reduceMotion) {
+      place(to);
+      return Promise.resolve();
+    }
+    return animate(pos, to, { duration: SLIDE_DURATION, ease: SLIDE_EASE, onUpdate: place });
+  };
+
+  function update() {
+    dots.forEach((d, i) => d.setAttribute("aria-current", i === index ? "true" : "false"));
+    counter.textContent = `${pad(index + 1)} / ${pad(n)}`;
+    slides.forEach((s, i) => {
+      s.tabIndex = i === index ? 0 : -1;
+      s.setAttribute("aria-hidden", i === index ? "false" : "true");
+    });
+  }
+
+  function go(to) {
+    if (busy || to === index) return;
+    busy = true;
+    let target = to;
+    if (to < 0) {
+      // Going back from the first slide: jump to the copy at the end, then slide back to the last.
+      place(n);
+      target = n - 1;
+    }
+    index = ((to % n) + n) % n;
+    update();
+    moveTo(target).then(() => {
+      if (target === n) place(0);       // landed on the copy: swap to the real first slide
+      busy = false;
+    });
+    schedule();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!reduceMotion && holds.size === 0) timer = setTimeout(() => go(index + 1), SLIDE_INTERVAL);
+  }
+
+  const hold = (reason) => {
+    holds.add(reason);
+    clearTimeout(timer);
+  };
+  const release = (reason) => {
+    holds.delete(reason);
+    schedule();
+  };
+
+  prev.addEventListener("click", () => go(index - 1));
+  next.addEventListener("click", () => go(index + 1));
+
+  // Pause while the visitor is looking at or using it.
+  root.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && hold("hover"));
+  root.addEventListener("pointerleave", () => release("hover"));
+  root.addEventListener("focusin", () => hold("focus"));
+  root.addEventListener("focusout", (e) => !root.contains(e.relatedTarget) && release("focus"));
+  const onVisibility = () => (document.hidden ? hold("hidden") : release("hidden"));
+  document.addEventListener("visibilitychange", onVisibility);
+
+  // Swipe on touch screens (and drag with a mouse).
+  let startX = null;
+  viewport.addEventListener("pointerdown", (e) => (startX = e.clientX));
+  viewport.addEventListener("pointerup", (e) => {
+    if (startX == null) return;
+    const dx = e.clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 40) {
+      swiped = true;                    // stop the click that follows from opening the lightbox
+      setTimeout(() => (swiped = false), 0);
+      go(dx < 0 ? index + 1 : index - 1);
+    }
+  });
+
+  update();
+  schedule();
+
+  return {
+    root,
+    hold,
+    release,
+    destroy() {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    },
+  };
 }
 
 function renderTabs() {
@@ -195,6 +367,47 @@ function select(i) {
     });
   }
 }
+
+/* Lightbox --------------------------------------------------------- */
+
+const lightbox = $("lightbox");
+const lightboxImg = $("lightbox-img");
+let closing = false;
+
+function openLightbox(src, alt) {
+  lightboxImg.src = src;
+  lightboxImg.alt = alt;
+  closing = false;
+  slideshow?.hold("lightbox");
+  lightbox.showModal();
+  document.documentElement.style.overflow = "hidden";   // stop the page scrolling underneath
+  if (!reduceMotion) {
+    animate(lightbox, { opacity: [0, 1], scale: [0.94, 1] }, { duration: 0.25, ease: [0.22, 1, 0.36, 1] });
+  }
+}
+
+async function closeLightbox() {
+  if (closing || !lightbox.open) return;
+  closing = true;
+  if (!reduceMotion) {
+    await animate(lightbox, { opacity: [1, 0], scale: [1, 0.96] }, { duration: 0.18, ease: "easeIn" });
+  }
+  lightbox.close();
+  document.documentElement.style.overflow = "";
+  slideshow?.release("lightbox");
+}
+
+// Clicking the image, the backdrop (the dialog itself) or the × closes it.
+lightbox.addEventListener("click", (e) => {
+  if (e.target === lightbox || e.target === lightboxImg) closeLightbox();
+});
+$("lightbox-close").addEventListener("click", closeLightbox);
+
+// Escape: play the close animation instead of the browser's instant close.
+lightbox.addEventListener("cancel", (e) => {
+  e.preventDefault();
+  closeLightbox();
+});
 
 /* Init ------------------------------------------------------------- */
 

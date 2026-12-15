@@ -14,11 +14,15 @@ if (!reduceMotion) {
 
     // Reveal the box from right to left of its clip, so the left edge stays put
     // and the right edge travels outward. Clipping (not scaling) keeps borders crisp.
+    // The clip sits 3px outside the box so pixel rounding can't trim the borders,
+    // and is removed entirely once the box is open.
     animate(
       box,
-      { clipPath: ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"] },
+      { clipPath: ["inset(-3px 100% -3px -3px)", "inset(-3px -3px -3px -3px)"] },
       { duration: GROW, delay, ease: [0.22, 1, 0.36, 1] }
-    );
+    ).then(() => {
+      box.style.clipPath = "none";
+    });
 
     // Fade the text in once the box is mostly open.
     animate(
