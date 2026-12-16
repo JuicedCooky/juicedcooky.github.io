@@ -395,6 +395,7 @@ async function setRunning(on) {
     } else {
       showHint("Steer with WASD or the arrow keys. Esc to stop.");
     }
+    document.body.classList.add("snake-on");   // opens lanes beside the content; see style.css
     document.body.append(canvas);
     resize();
     spawn();
@@ -403,6 +404,7 @@ async function setRunning(on) {
   } else {
     cancelAnimationFrame(rafId);
     canvas.remove();
+    document.body.classList.remove("snake-on");
     window.removeEventListener("deviceorientation", onOrientation);
     window.removeEventListener("pointerdown", onTap);
     keys.clear();

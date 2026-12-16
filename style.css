@@ -18,9 +18,16 @@
   --panel-border: rgba(31, 43, 56, 0.22);
   --font-mono: "Roboto Mono", ui-monospace, monospace;
 
-  /* Minimum free space beside the content, so the snake (22px wide) can travel down the page. */
+  --side-pad: clamp(1rem, 4vw, 3rem);   /* side padding of the intro and projects */
+  --header-pad: 0px;
+
+  /* While snake mode is on, keep this much free beside the content so the 22px snake can travel down the page. */
   --snake-lane: 48px;
-  --side-pad: max(var(--snake-lane), 4vw);
+}
+
+body.snake-on {
+  --side-pad: max(var(--snake-lane), clamp(1rem, 4vw, 3rem));
+  --header-pad: var(--snake-lane);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -98,7 +105,7 @@ header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(2rem, 8vh, 5rem) var(--snake-lane) 0;
+  padding: clamp(2rem, 8vh, 5rem) var(--header-pad) 0;
 }
 
 /* ---------- Menu ---------- */
