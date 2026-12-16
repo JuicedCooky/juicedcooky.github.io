@@ -7,14 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261216" />
+  <link rel="stylesheet" href="style.css?v=20261216-2" />
 </head>
 <body>
   <div id="grid" aria-hidden="true">
     <div id="checker"></div>
   </div>
 
-  <header id="home">
+  <header id="home" data-section="home">
     <h1 id="title" aria-label="Alan Zheng">Alan Zheng</h1>
 
     <nav id="menu" aria-label="Main">
@@ -25,7 +25,7 @@
   </header>
 
   <main>
-    <section id="intro" class="intro" aria-labelledby="intro-title">
+    <section id="intro" class="intro" data-section="home" aria-labelledby="intro-title">
       <div class="intro-panel brackets">
         <p class="section-sub">// PROFILE // <span class="accent">BASED IN: ONTARIO, CANADA</span></p>
         <h2 id="intro-title" class="intro-title">Hi, I'm Alan.</h2>
@@ -61,7 +61,7 @@
       </div>
     </section>
 
-    <section id="projects" class="projects" aria-labelledby="projects-title">
+    <section id="projects" class="projects" data-section="projects" aria-labelledby="projects-title">
       <div class="section-head">
         <h2 id="projects-title" class="section-title">Top Projects</h2>
         <p class="section-sub">// PROJECT ARCHIVE // <span class="accent">SYSTEM: ACTIVE</span></p>
@@ -106,10 +106,11 @@
     <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close">×</button>
   </dialog>
 
-  <script type="module" src="main.js?v=20261216"></script>
-  <script type="module" src="title.js?v=20261216"></script>
-  <script type="module" src="menu.js?v=20261216"></script>
-  <script type="module" src="projects.js?v=20261216"></script>
-  <script type="module" src="snake.js?v=20261216"></script>
+  <script type="module" src="main.js?v=20261216-2"></script>
+  <script type="module" src="title.js?v=20261216-2"></script>
+  <script type="module" src="menu.js?v=20261216-2"></script>
+  <script type="module" src="projects.js?v=20261216-2"></script>
+  <script type="module" src="snake.js?v=20261216-2"></script>
+  <script type="module" src="sections.js?v=20261216-2"></script>
 </body>
 </html>

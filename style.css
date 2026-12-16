@@ -46,10 +46,26 @@ body {
   min-height: 100%;
 }
 
+/* Registered so the background colours can animate when the section changes. */
+@property --tone-start { syntax: "<color>"; inherits: true; initial-value: #faf8f3; }
+@property --tone-end   { syntax: "<color>"; inherits: true; initial-value: #e6e0f5; }
+
 body {
   overflow-x: hidden;          /* the page scrolls vertically only */
+  /* Background tone for the section in view; sections.js sets data-section on <body>. */
+  --tone-start: var(--bg);
+  --tone-end: var(--bg-end);
   /* Fixed so the gradient always spans exactly the screen, corner to corner. */
-  background: linear-gradient(to top left, var(--bg-end), var(--bg)) fixed;
+  background: linear-gradient(to top left, var(--tone-end), var(--tone-start)) fixed;
+}
+
+body[data-section="projects"] {
+  --tone-start: #f2f6fa;       /* pale blue-white */
+  --tone-end: #d6e3f1;         /* soft blue */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body { transition: --tone-start 0.8s ease, --tone-end 0.8s ease; }
 }
 
 #grid {
