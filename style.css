@@ -17,6 +17,10 @@
   --panel-strong: rgba(250, 248, 243, 0.92);
   --panel-border: rgba(31, 43, 56, 0.22);
   --font-mono: "Roboto Mono", ui-monospace, monospace;
+
+  /* Minimum free space beside the content, so the snake (22px wide) can travel down the page. */
+  --snake-lane: 48px;
+  --side-pad: max(var(--snake-lane), 4vw);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -94,7 +98,7 @@ header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: clamp(2rem, 8vh, 5rem);
+  padding: clamp(2rem, 8vh, 5rem) var(--snake-lane) 0;
 }
 
 /* ---------- Menu ---------- */
@@ -227,7 +231,7 @@ main {
 .intro {
   max-width: 960px;
   margin: 0 auto;
-  padding: clamp(3rem, 8vh, 5rem) clamp(1rem, 4vw, 3rem) 0;
+  padding: clamp(3rem, 8vh, 5rem) var(--side-pad) 0;
   font-family: var(--font-mono);
   color: var(--ink);
   scroll-margin-top: 1rem;
@@ -298,7 +302,7 @@ main {
 .projects {
   max-width: 1280px;
   margin: 0 auto;
-  padding: clamp(4rem, 12vh, 8rem) clamp(1rem, 4vw, 3rem) 6rem;
+  padding: clamp(4rem, 12vh, 8rem) var(--side-pad) 6rem;
   font-family: var(--font-mono);
   color: var(--ink);
   scroll-margin-top: 1rem;
