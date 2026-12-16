@@ -1,5 +1,5 @@
 // Snake mode: a snake that roams the page and collides with the layout.
-// Desktop: WASD or arrow keys steer. Mobile: tilt the phone (falls back to tap-to-steer).
+// Desktop: WASD or arrow keys steer. Mobile: on-screen joystick (bottom left), or tilt the phone.
 // The snake lives in document coordinates and is drawn on a fixed, click-through canvas.
 
 const SPEED = 190;           // px per second
@@ -7,8 +7,11 @@ const TURN_RATE = 6;         // radians per second the head can turn
 const HEAD_R = 11;           // collision radius of the head, px
 const SEGMENTS = 26;         // body pieces drawn behind the head
 const SPACING = 9;           // px between body pieces along the path
-const FOLLOW_MARGIN = 110;   // px from the viewport edge before the page scrolls to follow
+// Camera: the page scrolls to follow once the head is this share of the screen height from the
+// top or bottom edge. Raise it to make the camera move earlier (0.1 = late, 0.4 = very early).
+const FOLLOW_MARGIN = 0.25;
 const TILT_DEADZONE = 4;     // degrees of tilt ignored around the resting position
+const STICK_DEADZONE = 0.15; // share of the joystick's reach ignored around its centre
 const COLLIDERS = [
   "#title",
   ".menu-item",
@@ -17,6 +20,7 @@ const COLLIDERS = [
   ".dossier",
   ".project-btn",
   ".snake-toggle",
+  ".snake-joystick",
   { text: ".section-title" },
   { text: ".section-sub" },
   { text: ".crumbs" },
@@ -33,6 +37,13 @@ const hint = document.createElement("p");
 hint.className = "snake-hint";
 hint.setAttribute("role", "status");
 document.body.append(hint);
+
+// Joystick, shown on touch screens while the snake is running.
+const stick = document.createElement("div");
+stick.className = "snake-joystick";
+stick.setAttribute("aria-hidden", "true");
+stick.innerHTML = '<span class="knob"></span>';
+const knob = stick.querySelector(".knob");
 
 const canvas = document.createElement("canvas");
 canvas.className = "snake-canvas";
@@ -55,7 +66,8 @@ let path = [];              // recent head positions, newest first
 const keys = new Set();
 let tilt = null;            // { x, y } steering vector from the phone's tilt
 let tiltBase = null;        // resting tilt captured on the first reading
-let tapTarget = null;       // document point to steer toward (tap fallback)
+let stickDir = null;        // { x, y } from the joystick while a thumb is on it
+let stickPointer = null;
 let hintTimer = 0;
 
 /* ---------- Layout colliders ---------- */
@@ -165,10 +177,38 @@ function onOrientation(e) {
   tilt = Math.hypot(dx, dy) > TILT_DEADZONE ? { x: dx, y: dy } : null;
 }
 
-function onTap(e) {
-  if (!running || e.target === toggle || toggle.contains(e.target)) return;
-  tapTarget = { x: e.clientX + window.scrollX, y: e.clientY + window.scrollY };
+function onStick(e) {
+  if (e.pointerId !== stickPointer) return;
+  const r = stick.getBoundingClientRect();
+  const reach = r.width / 2;
+  let dx = (e.clientX - (r.left + reach)) / reach;
+  let dy = (e.clientY - (r.top + reach)) / reach;
+  const len = Math.hypot(dx, dy);
+  if (len > 1) {
+    dx /= len;
+    dy /= len;
+  }
+  knob.style.transform = `translate(${dx * reach * 0.6}px, ${dy * reach * 0.6}px)`;
+  stickDir = Math.min(len, 1) > STICK_DEADZONE ? { x: dx, y: dy } : null;
 }
+
+stick.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  stickPointer = e.pointerId;
+  stick.setPointerCapture(e.pointerId);
+  stick.classList.add("active");
+  onStick(e);
+});
+stick.addEventListener("pointermove", onStick);
+const releaseStick = (e) => {
+  if (e.pointerId !== stickPointer) return;
+  stickPointer = null;
+  stickDir = null;                     // the snake keeps its current heading
+  knob.style.transform = "";
+  stick.classList.remove("active");
+};
+stick.addEventListener("pointerup", releaseStick);
+stick.addEventListener("pointercancel", releaseStick);
 
 async function startMotion() {
   tilt = null;
@@ -195,13 +235,8 @@ function desiredDirection() {
     y += KEY_DIRS[k][1];
   }
   if (x || y) return { x, y };
+  if (stickDir) return stickDir;       // the joystick wins over tilt while it's held
   if (tilt) return tilt;
-  if (tapTarget) {
-    const dx = tapTarget.x - head.x;
-    const dy = tapTarget.y - head.y;
-    if (Math.hypot(dx, dy) < 20) tapTarget = null;
-    else return { x: dx, y: dy };
-  }
   return null;
 }
 
@@ -289,9 +324,10 @@ function step(dt) {
   // Scroll the page to keep the head in view, only in the direction the snake moved.
   const viewY = head.y - window.scrollY;
   const dy = viewY - prevViewY;
+  const margin = window.innerHeight * FOLLOW_MARGIN;
   let scroll = 0;
-  if (dy > 0 && viewY > window.innerHeight - FOLLOW_MARGIN) scroll = viewY - (window.innerHeight - FOLLOW_MARGIN);
-  if (dy < 0 && viewY < FOLLOW_MARGIN) scroll = viewY - FOLLOW_MARGIN;
+  if (dy > 0 && viewY > window.innerHeight - margin) scroll = viewY - (window.innerHeight - margin);
+  if (dy < 0 && viewY < margin) scroll = viewY - margin;
   if (scroll) window.scrollBy({ top: scroll, behavior: "instant" });
 }
 
@@ -387,12 +423,12 @@ async function setRunning(on) {
 
   if (on) {
     keys.clear();
-    tapTarget = null;
+    stickDir = null;
     if (isTouch) {
+      document.body.append(stick);
       // Must run inside the tap for iOS to show its motion permission prompt.
       const motion = await startMotion();
-      window.addEventListener("pointerdown", onTap);
-      showHint(motion ? "Tilt your phone to steer. Tap to steer if tilting does nothing." : "Tap where you want the snake to go.");
+      showHint(motion ? "Steer with the joystick, or tilt your phone." : "Steer with the joystick.");
     } else {
       showHint("Steer with WASD or the arrow keys. Esc to stop.");
     }
@@ -407,7 +443,10 @@ async function setRunning(on) {
     canvas.remove();
     document.body.classList.remove("snake-on");
     window.removeEventListener("deviceorientation", onOrientation);
-    window.removeEventListener("pointerdown", onTap);
+    stick.remove();
+    stickPointer = null;
+    stickDir = null;
+    knob.style.transform = "";
     keys.clear();
     hint.classList.remove("show");
   }
