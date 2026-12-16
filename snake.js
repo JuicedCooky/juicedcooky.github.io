@@ -3,7 +3,9 @@
 // The snake lives in document coordinates and is drawn on a fixed, click-through canvas.
 
 const SPEED = 190;           // px per second
-const TURN_RATE = 6;         // radians per second the head can turn
+const TURN_RATE = 6;         // radians per second the head can turn while moving
+const SNAP_TURN = 2.6;       // radians (~150°): a sharper turn than this happens at once, so the
+                             // snake can double straight back over its own body
 const HEAD_R = 11;           // collision radius of the head, px
 const SEGMENTS = 26;         // body pieces drawn behind the head
 const SPACING = 9;           // px between body pieces along the path
@@ -62,6 +64,7 @@ let rafId = 0;
 let lastTime = 0;
 let head = { x: 0, y: 0 };
 let heading = 0;            // radians, 0 = right
+let moving = false;         // the snake only moves while it's being steered
 let path = [];              // recent head positions, newest first
 const keys = new Set();
 let tilt = null;            // { x, y } steering vector from the phone's tilt
@@ -272,13 +275,20 @@ function spawn() {
 
 function step(dt) {
   const want = desiredDirection();
-  if (want) {
-    const target = Math.atan2(want.y, want.x);
-    let diff = target - heading;
-    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+  if (!want) {
+    moving = false;                    // no input: stay still
+    return;
+  }
+  const target = Math.atan2(want.y, want.x);
+  let diff = target - heading;
+  diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+  if (!moving || Math.abs(diff) > SNAP_TURN) {
+    heading = target;                  // starting off, or reversing: face the new way at once
+  } else {
     const maxTurn = TURN_RATE * dt;
     heading += Math.max(-maxTurn, Math.min(maxTurn, diff));
   }
+  moving = true;
 
   const prevViewY = head.y - window.scrollY;
   const next = {
@@ -368,7 +378,10 @@ function draw() {
   const oy = window.scrollY;
   const pts = bodyPoints();
 
-  // Tail to head so the head sits on top.
+  // Tail to head so the head sits on top. A thin outline keeps coils readable where the
+  // snake crosses over itself.
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = BG;
   for (let i = pts.length - 1; i >= 0; i--) {
     const p = pts[i];
     const t = i / SEGMENTS;
@@ -377,6 +390,7 @@ function draw() {
     ctx.arc(p.x - ox, p.y - oy, r, 0, Math.PI * 2);
     ctx.fillStyle = i % 4 === 2 ? ACCENT : INK;
     ctx.fill();
+    ctx.stroke();
   }
 
   // Eyes.
@@ -436,6 +450,7 @@ async function setRunning(on) {
     document.body.append(canvas);
     resize();
     spawn();
+    moving = false;
     lastTime = performance.now();
     rafId = requestAnimationFrame(frame);
   } else {
