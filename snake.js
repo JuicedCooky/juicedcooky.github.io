@@ -13,6 +13,7 @@ const COLLIDERS = [
   "#title",
   ".menu-item",
   ".intro-panel",
+  ".contact-panel",
   ".dossier",
   ".project-btn",
   ".snake-toggle",

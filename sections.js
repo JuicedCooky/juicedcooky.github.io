@@ -14,6 +14,9 @@ function update() {
   for (const el of sections) {
     if (el.getBoundingClientRect().top <= y) name = el.dataset.section;
   }
+  // At the very bottom of the page the last section may never reach the line; count it as current.
+  const doc = document.documentElement;
+  if (window.scrollY + window.innerHeight >= doc.scrollHeight - 2) name = sections.at(-1)?.dataset.section ?? name;
   if (name !== current) {
     current = name;
     document.body.dataset.section = name;

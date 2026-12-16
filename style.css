@@ -59,6 +59,11 @@ body {
   background: linear-gradient(to top left, var(--tone-end), var(--tone-start)) fixed;
 }
 
+body[data-section="contact"] {
+  --tone-start: #fbf7f1;       /* warm off-white */
+  --tone-end: #f3dccb;         /* soft peach */
+}
+
 body[data-section="projects"] {
   --tone-start: #f2f6fa;       /* pale blue-white */
   --tone-end: #d6e3f1;         /* soft blue */
@@ -313,6 +318,46 @@ main {
   flex-wrap: wrap;
   gap: 0.6rem;
   margin-top: 1.4rem;
+}
+
+/* ---------- Contact ---------- */
+
+.contact {
+  max-width: 960px;
+  margin: 0 auto;
+  /* Tall enough to scroll its heading past the section line in sections.js. */
+  min-height: 70vh;
+  padding: 0 var(--side-pad) 6rem;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  scroll-margin-top: 1rem;
+}
+
+.contact-panel {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(6px);
+}
+
+.contact-lead {
+  max-width: 62ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.contact-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--panel-border);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.contact-link:hover,
+.contact-link:focus-visible {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 @media (max-width: 560px) {
