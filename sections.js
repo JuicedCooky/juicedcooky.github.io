@@ -33,3 +33,20 @@ function queue() {
 window.addEventListener("scroll", queue, { passive: true });
 window.addEventListener("resize", queue);
 update();
+
+// Section tickers: repeat the label enough to cover wide screens, twice over, for a seamless loop.
+const REPEATS = 8;
+for (const ticker of document.querySelectorAll(".ticker")) {
+  const track = document.createElement("div");
+  track.className = "ticker-track";
+  const parts = ticker.dataset.text.split(" // ");
+  for (let i = 0; i < REPEATS * 2; i++) {
+    const item = document.createElement("span");
+    parts.forEach((part, j) => {
+      if (j) item.append(" ", Object.assign(document.createElement("b"), { textContent: "//" }), " ");
+      item.append(part);
+    });
+    track.append(item);
+  }
+  ticker.append(track);
+}

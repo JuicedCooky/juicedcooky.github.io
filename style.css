@@ -272,6 +272,50 @@ header {
   100% { transform: translate(3px, -1px);  clip-path: inset(65% 0 10% 0); }
 }
 
+/* ---------- Section ticker ---------- */
+
+/* Full-width dark strip above each section, with its name scrolling sideways.
+   sections.js fills it with two identical runs of text; sliding by -50% loops seamlessly. */
+.ticker {
+  position: relative;          /* sits above the fixed grid */
+  z-index: 1;
+  margin-top: clamp(3rem, 8vh, 5rem);
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--bg);
+  font: 700 0.85rem/1 var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.projects + .ticker {
+  margin-top: 0;               /* projects already ends with generous padding */
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  padding: 0.75rem 0;
+}
+
+.ticker-track span {
+  padding-right: 2.5rem;
+  white-space: nowrap;
+}
+
+.ticker-track b {
+  color: var(--glitch-b);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-track {
+    animation: ticker 28s linear infinite;
+  }
+}
+
+@keyframes ticker {
+  to { transform: translateX(-50%); }
+}
+
 /* ---------- Projects ---------- */
 
 main {
@@ -352,7 +396,7 @@ main {
   margin: 0 auto;
   /* Tall enough to scroll its heading past the section line in sections.js. */
   min-height: 70vh;
-  padding: 0 var(--side-pad) 6rem;
+  padding: 3rem var(--side-pad) 6rem;
   font-family: var(--font-mono);
   color: var(--ink);
   scroll-margin-top: 1rem;
@@ -395,7 +439,7 @@ main {
 .projects {
   max-width: 1280px;
   margin: 0 auto;
-  padding: clamp(4rem, 12vh, 8rem) var(--side-pad) 6rem;
+  padding: 3rem var(--side-pad) 6rem;
   font-family: var(--font-mono);
   color: var(--ink);
   scroll-margin-top: 1rem;
