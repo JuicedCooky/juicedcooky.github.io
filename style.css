@@ -46,31 +46,56 @@ body {
   min-height: 100%;
 }
 
-/* Registered so the background colours can animate when the section changes. */
-@property --tone-start { syntax: "<color>"; inherits: true; initial-value: #faf8f3; }
-@property --tone-end   { syntax: "<color>"; inherits: true; initial-value: #e6e0f5; }
-
 body {
   overflow-x: hidden;          /* the page scrolls vertically only */
-  /* Background tone for the section in view; sections.js sets data-section on <body>. */
+  background: var(--bg);       /* fallback; the gradients live in #tones */
+}
+
+/* One fixed layer per section tone, faded with opacity so changing section never repaints.
+   sections.js sets data-section on <body>. Home sits underneath and is always shown. */
+#tones {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;              /* covers the screen even when the mobile address bar hides */
+  pointer-events: none;
+}
+
+.tone {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(to top left, var(--tone-end), var(--tone-start));
+}
+
+.tone[data-tone="home"] {
   --tone-start: var(--bg);
   --tone-end: var(--bg-end);
-  /* Fixed so the gradient always spans exactly the screen, corner to corner. */
-  background: linear-gradient(to top left, var(--tone-end), var(--tone-start)) fixed;
+  opacity: 1;
 }
 
-body[data-section="contact"] {
-  --tone-start: #fbf7f1;       /* warm off-white */
-  --tone-end: #f3dccb;         /* soft peach */
-}
-
-body[data-section="projects"] {
+.tone[data-tone="projects"] {
   --tone-start: #f2f6fa;       /* pale blue-white */
   --tone-end: #d6e3f1;         /* soft blue */
 }
 
+.tone[data-tone="contact"] {
+  --tone-start: #fbf7f1;       /* warm off-white */
+  --tone-end: #f3dccb;         /* soft peach */
+}
+
+body[data-section="projects"] .tone[data-tone="projects"],
+body[data-section="contact"] .tone[data-tone="contact"] {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  body { transition: --tone-start 0.8s ease, --tone-end 0.8s ease; }
+  .tone {
+    transition: opacity 0.8s ease;
+    will-change: opacity;
+  }
 }
 
 #grid {
@@ -1100,4 +1125,19 @@ main {
 .snake-hint.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* ---------- Touch devices ---------- */
+
+/* Phone GPUs redo a backdrop blur on every scroll frame. The panels are mostly opaque,
+   so on touch screens drop the blur and make them a touch more solid instead. */
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --panel: rgba(250, 248, 243, 0.9);
+  }
+
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }

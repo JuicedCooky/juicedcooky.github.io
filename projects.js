@@ -166,6 +166,13 @@ function createMedia(src, label) {
   return img;
 }
 
+// Calls hide() when el leaves the screen and show() when it comes back.
+function watchOffscreen(el, hide, show) {
+  const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? show() : hide()));
+  io.observe(el);
+  return io;
+}
+
 function createSlideshow(images, name) {
   const n = images.length;
   const root = el("div", "slideshow");
@@ -196,7 +203,12 @@ function createSlideshow(images, name) {
   viewport.append(track);
   root.append(viewport);
 
-  if (n < 2) return { root, destroy() {}, hold() {}, release() {} };
+  if (n < 2) {
+    // A lone video still shouldn't decode while it's scrolled out of sight.
+    const v = slides[0].querySelector("video");
+    const io = v && watchOffscreen(root, () => v.pause(), () => !reduceMotion && v.play().catch(() => {}));
+    return { root, destroy() { io?.disconnect(); }, hold() {}, release() {} };
+  }
 
   // A copy of the first slide at the end, so last → first keeps sliding forward.
   const clone = makeSlide(images[0], 0);
@@ -323,6 +335,19 @@ function createSlideshow(images, name) {
   const onVisibility = () => (document.hidden ? hold("hidden") : release("hidden"));
   document.addEventListener("visibilitychange", onVisibility);
 
+  // Off screen: stop advancing and stop decoding video, so scrolling elsewhere stays smooth.
+  const io = watchOffscreen(
+    root,
+    () => {
+      hold("offscreen");
+      videoAt(index)?.pause();
+    },
+    () => {
+      release("offscreen");
+      if (!reduceMotion) videoAt(index)?.play().catch(() => {});
+    }
+  );
+
   // Swipe on touch screens (and drag with a mouse).
   let startX = null;
   viewport.addEventListener("pointerdown", (e) => (startX = e.clientX));
@@ -346,6 +371,7 @@ function createSlideshow(images, name) {
     release,
     destroy() {
       clearTimeout(timer);
+      io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     },
   };
