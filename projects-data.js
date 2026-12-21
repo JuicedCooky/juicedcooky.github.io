@@ -87,6 +87,5 @@ export const PROJECTS = [
   },
 ];
 
-// Where the "See more" button at the end of the project list goes.
-// Swap for a full projects page once there is one.
-export const SEE_MORE_HREF = "https://github.com/JuicedCooky?tab=repositories";
+// Where the "See more" button at the end of the project list goes: the full archive page.
+export const SEE_MORE_HREF = "projects/";
