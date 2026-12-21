@@ -23,6 +23,8 @@ const COLLIDERS = [
   ".project-btn",
   ".snake-toggle",
   ".snake-joystick",
+  ".burger.shown .burger-button",
+  ".burger-panel:not([hidden])",
   ".feature-card",
   ".archive-card",
   ".filter-chip",

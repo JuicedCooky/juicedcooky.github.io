@@ -23,6 +23,9 @@
 
   /* While snake mode is on, keep this much free beside the content so the 22px snake can travel down the page. */
   --snake-lane: 48px;
+
+  /* Gap between the screen edge and the floating buttons (snake bottom-left, burger bottom-right). */
+  --corner: clamp(0.75rem, 2vw, 1.5rem);
 }
 
 body.snake-on {
@@ -1098,8 +1101,8 @@ main {
 
 .snake-toggle {
   position: fixed;
-  right: clamp(0.75rem, 2vw, 1.5rem);
-  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  left: var(--corner);
+  bottom: var(--corner);
   z-index: 20;
   padding: 0.6rem 1.1rem;
   border: 0;
@@ -1143,8 +1146,8 @@ main {
 
 .snake-joystick {
   position: fixed;
-  left: clamp(0.75rem, 3vw, 1.5rem);
-  bottom: clamp(0.75rem, 3vw, 1.5rem);
+  left: var(--corner);
+  bottom: calc(var(--corner) + 3rem);   /* just above the snake button */
   z-index: 20;
   width: 120px;
   height: 120px;
@@ -1186,7 +1189,7 @@ main {
 .snake-hint {
   position: fixed;
   left: 50%;
-  bottom: clamp(4rem, 8vh, 5rem);
+  top: var(--corner);         /* top-centre: the bottom corners hold the buttons and joystick */
   z-index: 20;
   max-width: calc(100vw - 2rem);
   padding: 0.55rem 0.9rem;
@@ -1196,7 +1199,7 @@ main {
   color: var(--ink);
   text-align: center;
   opacity: 0;
-  transform: translate(-50%, 6px);
+  transform: translate(-50%, -6px);
   transition: opacity 0.25s ease, transform 0.25s ease;
   pointer-events: none;
 }
@@ -1219,4 +1222,109 @@ main {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
+}
+
+/* ---------- Burger menu (shown once the menu bar scrolls away; see burger.js) ---------- */
+
+.burger {
+  position: fixed;
+  right: var(--corner);
+  bottom: var(--corner);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.burger.shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+
+.burger-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--ink);
+  background: var(--panel-strong);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.burger-button:hover {
+  background: var(--checker);
+}
+
+.burger.open .burger-button {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.burger-button:focus-visible {
+  outline: 2px solid var(--glitch-b);
+  outline-offset: 3px;
+}
+
+.burger-button .bars {
+  display: grid;
+  gap: 5px;
+  width: 20px;
+}
+
+.burger-button .bars span {
+  display: block;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+/* The three bars fold into an X while open. */
+.burger.open .bars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger.open .bars span:nth-child(2) { opacity: 0; }
+.burger.open .bars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.burger-panel {
+  display: grid;
+  min-width: 11rem;
+  border: 1.5px solid var(--ink);
+  background: var(--panel-strong);
+}
+
+.burger-panel[hidden] {
+  display: none;
+}
+
+.burger-link {
+  padding: 0.8rem 1.1rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.burger-link + .burger-link {
+  border-top: 1px solid var(--panel-border);
+}
+
+.burger-link:hover,
+.burger-link:focus-visible {
+  background: var(--checker);
+  outline: none;
+}
+
+.burger-link[aria-current="page"] {
+  background: var(--ink);
+  color: var(--bg);
 }
