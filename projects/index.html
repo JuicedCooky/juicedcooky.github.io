@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects · Alan Zheng</title>
+  <meta name="description" content="Every project Alan Zheng has built: Android apps, browser extensions, ML research, games and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css?v=20261221-1" />
+  <link rel="stylesheet" href="../pages.css?v=20261221-1" />
+</head>
+<body>
+  <div id="tones" aria-hidden="true">
+    <div class="tone" data-tone="home"></div>
+    <div class="tone" data-tone="projects"></div>
+    <div class="tone" data-tone="contact"></div>
+  </div>
+
+  <div id="grid" aria-hidden="true">
+    <div id="checker"></div>
+  </div>
+
+  <header id="home" data-section="projects">
+    <h1 id="title" aria-label="Alan Zheng">Alan Zheng</h1>
+
+    <nav id="menu" aria-label="Main">
+      <a class="menu-item" href="../"><span class="box"></span><span class="label">Home</span></a>
+      <a class="menu-item" href="../projects/" aria-current="page"><span class="box"></span><span class="label">Projects</span></a>
+      <a class="menu-item" href="../contact/"><span class="box"></span><span class="label">Contact</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="ticker" data-text="02 // PROJECTS // FULL ARCHIVE" aria-hidden="true"></div>
+
+    <section class="page" data-section="projects" aria-labelledby="page-title">
+      <div class="page-head">
+        <div>
+          <h2 id="page-title" class="section-title">Project Archive</h2>
+          <p class="section-sub">// FULL INDEX // <span class="accent" id="entry-count"></span></p>
+          <p class="page-lead">Projects I've built, from Android apps and browser extensions to ML research and game prototypes. Filter by area, or open a card for the full details.</p>
+        </div>
+      </div>
+
+      <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+      <p class="filter-count" id="filter-count" aria-live="polite"></p>
+
+      <h3 class="group-title">Featured <span class="accent">// full detail</span></h3>
+      <div class="featured" id="featured"></div>
+
+      <h3 class="group-title">All projects <span class="accent">// from the resume</span></h3>
+      <ol class="archive-grid" id="archive"></ol>
+      <p class="empty-note" id="empty-note" hidden>No projects in this area yet.</p>
+    </section>
+
+  </main>
+
+  <script type="module" src="../main.js?v=20261221-1"></script>
+  <script type="module" src="../title.js?v=20261221-1"></script>
+  <script type="module" src="../menu.js?v=20261221-1"></script>
+  <script type="module" src="projects-page.js?v=20261221-1"></script>
+  <script type="module" src="../snake.js?v=20261221-1"></script>
+  <script type="module" src="../sections.js?v=20261221-1"></script>
+</body>
+</html>

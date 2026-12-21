@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact · Alan Zheng</title>
+  <meta name="description" content="Get in touch with Alan Zheng by email or LinkedIn." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css?v=20261221-1" />
+  <link rel="stylesheet" href="../pages.css?v=20261221-1" />
+</head>
+<body>
+  <div id="tones" aria-hidden="true">
+    <div class="tone" data-tone="home"></div>
+    <div class="tone" data-tone="projects"></div>
+    <div class="tone" data-tone="contact"></div>
+  </div>
+
+  <div id="grid" aria-hidden="true">
+    <div id="checker"></div>
+  </div>
+
+  <header id="home" data-section="contact">
+    <h1 id="title" aria-label="Alan Zheng">Alan Zheng</h1>
+
+    <nav id="menu" aria-label="Main">
+      <a class="menu-item" href="../"><span class="box"></span><span class="label">Home</span></a>
+      <a class="menu-item" href="../projects/"><span class="box"></span><span class="label">Projects</span></a>
+      <a class="menu-item" href="../contact/" aria-current="page"><span class="box"></span><span class="label">Contact</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="ticker" data-text="03 // CONTACT // OPEN CHANNEL" aria-hidden="true"></div>
+
+    <section class="page" data-section="contact" aria-labelledby="page-title">
+      <div class="page-head">
+        <div>
+          <h2 id="page-title" class="section-title">Contact</h2>
+          <p class="section-sub">// OPEN CHANNEL // <span class="accent">BASED IN: ONTARIO, CANADA</span></p>
+          <p class="page-lead">Have a role, a project or a question? Email is the fastest way to reach me. You can also write your message here and it will open in your email app, ready to send.</p>
+        </div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card brackets">
+          <p class="panel-label">Channels</p>
+          <ul class="intro-facts">
+            <li>
+              <span class="fact-label">Email</span>
+              <a class="fact-text contact-link" href="mailto:alanzheng2004@outlook.com">alanzheng2004@outlook.com</a>
+            </li>
+            <li>
+              <span class="fact-label">LinkedIn</span>
+              <a class="fact-text contact-link" href="https://www.linkedin.com/in/alan-zheng-b64a9a217/" target="_blank" rel="noopener">linkedin.com/in/alan-zheng-b64a9a217</a>
+            </li>
+            <li>
+              <span class="fact-label">GitHub</span>
+              <a class="fact-text contact-link" href="https://github.com/JuicedCooky" target="_blank" rel="noopener">github.com/JuicedCooky</a>
+            </li>
+            <li>
+              <span class="fact-label">Location</span>
+              <span class="fact-text">Ontario, Canada</span>
+            </li>
+          </ul>
+          <button type="button" class="action copy-btn" id="copy-email" data-email="alanzheng2004@outlook.com">Copy email address</button>
+        </div>
+
+        <form class="contact-card brackets composer" id="composer" novalidate>
+          <p class="panel-label">Write a message</p>
+          <div class="field">
+            <label for="c-name">Your name</label>
+            <input id="c-name" name="name" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="c-topic">About</label>
+            <select id="c-topic" name="topic">
+              <option>A job opportunity</option>
+              <option>A project or collaboration</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="c-message">Message</label>
+            <textarea id="c-message" name="message" required></textarea>
+          </div>
+          <div class="composer-foot">
+            <button type="submit" class="action">Open in email app</button>
+            <p class="form-note" id="form-note" aria-live="polite">Nothing is sent from this page; your email app opens with the message filled in.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="../main.js?v=20261221-1"></script>
+  <script type="module" src="../title.js?v=20261221-1"></script>
+  <script type="module" src="../menu.js?v=20261221-1"></script>
+  <script type="module" src="contact-page.js?v=20261221-1"></script>
+  <script type="module" src="../snake.js?v=20261221-1"></script>
+  <script type="module" src="../sections.js?v=20261221-1"></script>
+</body>
+</html>
