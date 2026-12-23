@@ -22,6 +22,7 @@ const COLLIDERS = [
   ".dossier",
   ".project-btn",
   ".snake-toggle",
+  ".theme-toggle",
   ".snake-joystick",
   ".burger.shown .burger-button",
   ".burger-panel:not([hidden])",
@@ -58,10 +59,16 @@ canvas.className = "snake-canvas";
 canvas.setAttribute("aria-hidden", "true");
 const ctx = canvas.getContext("2d");
 
-const css = getComputedStyle(document.documentElement);
-const INK = css.getPropertyValue("--ink").trim() || "#1f2b38";
-const ACCENT = css.getPropertyValue("--accent").trim() || "#2f6fb3";
-const BG = css.getPropertyValue("--bg").trim() || "#faf8f3";
+// Colours come from style.css and change with the theme (theme.js fires "themechange").
+let INK, ACCENT, BG;
+function readColors() {
+  const css = getComputedStyle(document.documentElement);
+  INK = css.getPropertyValue("--ink").trim() || "#1f2b38";
+  ACCENT = css.getPropertyValue("--accent").trim() || "#2f6fb3";
+  BG = css.getPropertyValue("--bg").trim() || "#faf8f3";
+}
+readColors();
+window.addEventListener("themechange", readColors);
 
 const isTouch = matchMedia("(pointer: coarse)").matches;
 

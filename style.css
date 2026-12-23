@@ -28,6 +28,24 @@
   --corner: clamp(0.75rem, 2vw, 1.5rem);
 }
 
+/* Dark theme: theme.js sets data-theme on <html> from the toggle or the system setting.
+   html[data-theme] outranks :root, so these win wherever they are declared. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10161c;
+  --bg-end: #1b1a2e;      /* deep indigo */
+  --line: #243241;
+  --cross-opacity: 0.35;
+  --checker: #18222c;
+  --ink: #e3e9ef;
+  --accent: #6ea8e8;
+  --accent-warm: #f0915a;
+  --muted: #93a1af;
+  --panel: rgba(19, 26, 33, 0.82);
+  --panel-strong: rgba(19, 26, 33, 0.94);
+  --panel-border: rgba(227, 233, 239, 0.18);
+}
+
 body.snake-on {
   --side-pad: max(var(--snake-lane), clamp(1rem, 4vw, 3rem));
   --header-pad: var(--snake-lane);
@@ -89,6 +107,30 @@ body {
   --tone-end: #f3dccb;         /* soft peach */
 }
 
+html[data-theme="dark"] .tone[data-tone="projects"] {
+  --tone-start: #0f171f;       /* blue-black */
+  --tone-end: #142538;         /* deep blue */
+}
+
+html[data-theme="dark"] .tone[data-tone="contact"] {
+  --tone-start: #14130f;       /* warm black */
+  --tone-end: #2b1d15;         /* deep rust */
+}
+
+/* Skills swaps the grid for a dot grid over a pale mint glow, across the whole screen. */
+.tone[data-tone="skills"] {
+  background:
+    radial-gradient(circle, rgba(31, 43, 56, 0.16) 1px, transparent 1.5px) 50% 50% / 22px 22px,
+    radial-gradient(ellipse at 50% 55%, #f6faf8 0%, #e8f1ed 55%, #d8e6e0 100%);
+}
+
+html[data-theme="dark"] .tone[data-tone="skills"] {
+  background:
+    radial-gradient(circle, rgba(227, 233, 239, 0.12) 1px, transparent 1.5px) 50% 50% / 22px 22px,
+    radial-gradient(ellipse at 50% 55%, #16282a 0%, #111c22 55%, #0c1217 100%);
+}
+
+body[data-section="skills"] .tone[data-tone="skills"],
 body[data-section="projects"] .tone[data-tone="projects"],
 body[data-section="contact"] .tone[data-tone="contact"] {
   opacity: 1;
@@ -99,6 +141,15 @@ body[data-section="contact"] .tone[data-tone="contact"] {
     transition: opacity 0.8s ease;
     will-change: opacity;
   }
+}
+
+/* The grid lines would clash with the Skills dot grid, so they step aside for it. */
+body[data-section="skills"] #grid {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #grid { transition: opacity 0.8s ease; }
 }
 
 #grid {
@@ -290,7 +341,14 @@ header {
   letter-spacing: 0.12em;
 }
 
-.projects + .ticker {
+/* In dark mode the ticker inverts, as it does in light mode: a light strip with dark text.
+   (It takes --ink and --bg, which have swapped.) The separators need a deeper blue on light. */
+html[data-theme="dark"] .ticker-track b {
+  color: #2f6fb3;
+}
+
+.projects + .ticker,
+.skills + .ticker {
   margin-top: 0;               /* projects already ends with generous padding */
 }
 
@@ -1099,7 +1157,8 @@ main {
 
 /* ---------- Snake mode ---------- */
 
-.snake-toggle {
+.snake-toggle,
+.theme-toggle {
   position: fixed;
   left: var(--corner);
   bottom: var(--corner);
@@ -1114,7 +1173,14 @@ main {
   cursor: pointer;
 }
 
-.snake-toggle .box {
+/* Dark mode toggle (theme.js): same look as the snake button, in the top-left corner. */
+.theme-toggle {
+  top: var(--corner);
+  bottom: auto;
+}
+
+.snake-toggle .box,
+.theme-toggle .box {
   position: absolute;
   inset: 0;
   background: var(--panel-strong);
@@ -1122,24 +1188,30 @@ main {
   transition: background-color 0.2s ease;
 }
 
-.snake-toggle .label {
+.snake-toggle .label,
+.theme-toggle .label {
   position: relative;
 }
 
 .snake-toggle:hover .box,
-.snake-toggle:focus-visible .box {
+.snake-toggle:focus-visible .box,
+.theme-toggle:hover .box,
+.theme-toggle:focus-visible .box {
   background: var(--checker);
 }
 
-.snake-toggle[aria-pressed="true"] {
+.snake-toggle[aria-pressed="true"],
+.theme-toggle[aria-pressed="true"] {
   color: var(--bg);
 }
 
-.snake-toggle[aria-pressed="true"] .box {
+.snake-toggle[aria-pressed="true"] .box,
+.theme-toggle[aria-pressed="true"] .box {
   background: var(--ink);
 }
 
-.snake-toggle:focus-visible {
+.snake-toggle:focus-visible,
+.theme-toggle:focus-visible {
   outline: 2px solid var(--glitch-b);
   outline-offset: 3px;
 }
@@ -1216,6 +1288,10 @@ main {
 @media (hover: none) and (pointer: coarse) {
   :root {
     --panel: rgba(250, 248, 243, 0.9);
+  }
+
+  html[data-theme="dark"] {
+    --panel: rgba(19, 26, 33, 0.92);
   }
 
   * {
@@ -1327,4 +1403,266 @@ main {
 .burger-link[aria-current="page"] {
   background: var(--ink);
   color: var(--bg);
+}
+
+/* ---------- Skills (skill tree; see skills.js) ---------- */
+
+.skills {
+  --tree-ink: var(--ink);
+  --focus-fade: 0.8s ease;   /* matches the .tone transition */
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3rem var(--side-pad) 6rem;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  scroll-margin-top: 1rem;
+}
+
+/* The tree fades back while the section isn't current. */
+
+.tree {
+  --node-fill: #fbfcfb;
+  position: relative;
+  height: clamp(560px, 52vw, 700px);
+  color: var(--ink);
+  opacity: 0.3;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body[data-section="skills"] .tree { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tree { transition: opacity var(--focus-fade); }
+}
+
+.tree.compact {
+  height: 700px;
+}
+
+.tree.compact .hub-kicker { display: none; }
+.tree.compact .hub-name { font-size: 0.8rem; }
+
+/* The nodes and labels may reach the very edge; clip the lines and glow, not the brackets. */
+.tree-lines,
+.tree-nodes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tree-lines {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.edge {
+  fill: none;
+  stroke-width: 1.25;
+  stroke-opacity: 0.7;
+  transition: stroke-opacity 0.2s, stroke-width 0.2s;
+}
+
+.edge-branch {
+  stroke: var(--ink);
+  stroke-opacity: 0.6;
+}
+
+.tree.has-active .edge { stroke-opacity: 0.2; }
+.tree.has-active .edge.lit { stroke-opacity: 1; stroke-width: 1.75; }
+
+.hub-ticks path {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-opacity: 1;
+}
+
+html[data-theme="dark"] .tree {
+  --node-fill: #18222b;
+}
+
+html[data-theme="dark"] .tree-hub {
+  background: radial-gradient(circle, #1e2a34 0%, #131b22 100%);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .node-label {
+  background: rgba(16, 22, 28, 0.8);
+}
+
+/* Hub */
+
+.tree-hub {
+  --hub: 160px;
+  --c: var(--tree-ink);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--hub);
+  height: var(--hub);
+  margin: calc(var(--hub) / -2) 0 0 calc(var(--hub) / -2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #f1f6f3 100%);
+  box-shadow: 0 6px 24px rgba(31, 43, 56, 0.1);
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none;
+}
+
+.tree-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* Keep a thin band at the edge of the conic gradient painted in skills.js. */
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+}
+
+.hub-kicker {
+  max-width: 80%;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--c);
+  transition: color 0.2s;
+}
+
+.hub-name {
+  max-width: 82%;
+  font-size: clamp(0.95rem, calc(var(--hub) / 9), 1.35rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* Nodes */
+
+.node {
+  --size: 42px;
+  --c: var(--tree-ink);
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--c);
+  border-radius: 50%;
+  /* A hairline inner ring echoes the outer one without thickening the border. */
+  background: var(--node-fill);
+  box-shadow: inset 0 0 0 3px var(--node-fill), inset 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent);
+  color: var(--tree-ink);
+  font: 700 0.72rem/1 var(--font-mono);
+  cursor: pointer;
+  transition: filter 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.node-skill { font-size: 0.68rem; }
+.node-leaf { font-size: 0.62rem; border-color: color-mix(in srgb, var(--c) 70%, transparent); }
+
+.node-branch {
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, var(--node-fill)) 0%, color-mix(in srgb, var(--c) 12%, var(--node-fill)) 75%);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--c) 30%, transparent);
+  color: color-mix(in srgb, var(--c) 55%, var(--ink));
+}
+
+.glyph {
+  width: 52%;
+  height: 52%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.abbr {
+  pointer-events: none;
+}
+
+.node-label {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 1px 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(246, 250, 248, 0.8);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.tree.compact .node-label { display: none; }
+
+.node:hover,
+.node:focus-visible,
+.node.current {
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, var(--node-fill)) 0%, var(--node-fill) 80%);
+  box-shadow: inset 0 0 0 3px var(--node-fill), inset 0 0 0 4px var(--c), 0 0 14px color-mix(in srgb, var(--c) 45%, transparent);
+  outline: none;
+}
+
+.node:focus-visible {
+  outline: 1.5px dashed var(--c);
+  outline-offset: 4px;
+}
+
+.node[aria-pressed="true"] {
+  outline: 1.5px solid var(--c);
+  outline-offset: 4px;
+}
+
+/* filter, not opacity: the reveal animation leaves an inline opacity behind. */
+.tree.has-active .node:not(.lit) { filter: opacity(0.35); }
+.tree.has-active .node:not(.lit) .node-label { opacity: 0; }
+
+/* Readout under the tree */
+
+.tree-readout {
+  --c: var(--accent);
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  min-height: 6.5rem;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-left: 3px solid var(--c);
+  backdrop-filter: blur(6px);
+}
+
+.readout-path {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.readout-name {
+  margin-top: 0.35rem;
+  font-size: 1.05rem;
+}
+
+.readout-note {
+  margin-top: 0.3rem;
+  max-width: 75ch;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* Starting state for the reveal; skills.js plays it when the tree scrolls into view. */
+@media (prefers-reduced-motion: no-preference) {
+  .skills .section-head,
+  .tree-hub,
+  .tree .node,
+  .hub-ticks { opacity: 0; }
+  .edge { stroke-dasharray: 1; stroke-dashoffset: 1; }
 }

@@ -4,14 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JuicedCooky</title>
+  <script src="theme.js?v=20261223-6"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261221-3" />
+  <link rel="stylesheet" href="style.css?v=20261223-7" />
 </head>
 <body>
   <div id="tones" aria-hidden="true">
     <div class="tone" data-tone="home"></div>
+    <div class="tone" data-tone="skills"></div>
     <div class="tone" data-tone="projects"></div>
     <div class="tone" data-tone="contact"></div>
   </div>
@@ -67,7 +69,32 @@
       </div>
     </section>
 
-    <div class="ticker" data-text="02 // PROJECTS // PROJECT ARCHIVE" aria-hidden="true"></div>
+    <div class="ticker" data-text="02 // SKILLS // SKILL TREE" aria-hidden="true"></div>
+
+    <section id="skills" class="skills" data-section="skills" aria-labelledby="skills-title">
+      <div class="section-head">
+        <h2 id="skills-title" class="section-title">Skills</h2>
+        <p class="section-sub">// SKILL TREE // <span class="accent">BRANCHES: WEB, CLOUD, ML, SYSTEMS</span></p>
+      </div>
+
+      <div class="tree brackets" id="tree">
+        <svg class="tree-lines" id="tree-lines" aria-hidden="true"></svg>
+        <div class="tree-hub" id="tree-hub" aria-hidden="true">
+          <div class="tree-ring" id="tree-ring"></div>
+          <p class="hub-kicker" id="hub-kicker"></p>
+          <p class="hub-name" id="hub-name"></p>
+        </div>
+        <div class="tree-nodes" id="tree-nodes" role="group" aria-label="Skill tree"></div>
+      </div>
+
+      <div class="tree-readout" aria-live="polite">
+        <p class="readout-path" id="readout-path"></p>
+        <p class="readout-name" id="readout-name"></p>
+        <p class="readout-note" id="readout-note"></p>
+      </div>
+    </section>
+
+    <div class="ticker" data-text="03 // PROJECTS // PROJECT ARCHIVE" aria-hidden="true"></div>
 
     <section id="projects" class="projects" data-section="projects" aria-labelledby="projects-title">
       <div class="section-head">
@@ -106,7 +133,7 @@
       </div>
     </section>
 
-    <div class="ticker" data-text="03 // CONTACT // OPEN CHANNEL" aria-hidden="true"></div>
+    <div class="ticker" data-text="04 // CONTACT // OPEN CHANNEL" aria-hidden="true"></div>
 
     <section id="contact" class="contact" data-section="contact" aria-labelledby="contact-title">
       <div class="section-head">
@@ -148,7 +175,8 @@
   <script type="module" src="menu.js?v=20261221-3"></script>
   <script type="module" src="burger.js?v=20261221-3"></script>
   <script type="module" src="projects.js?v=20261221-3"></script>
-  <script type="module" src="snake.js?v=20261221-3"></script>
+  <script type="module" src="skills.js?v=20261223-3"></script>
+  <script type="module" src="snake.js?v=20261223-6"></script>
   <script type="module" src="sections.js?v=20261221-3"></script>
 </body>
 </html>
