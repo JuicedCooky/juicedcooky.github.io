@@ -24,6 +24,23 @@
 //   },
 
 export const BUILDS = [
+  {
+    name: "Sazabi Ver.Ka",
+    grade: "mg",
+    series: "Char's Counterattack",
+    photos: ["mg/sazabi-verka-01.jpg", "mg/sazabi-verka-02.jpg", "mg/sazabi-verka-03.jpg", "mg/sazabi-verka-04.jpg", "mg/sazabi-verka-05.jpg", "mg/sazabi-verka-06.jpg", "mg/sazabi-verka-07.jpg", "mg/sazabi-verka-08.jpg", "mg/sazabi-verka-09.jpg", "mg/sazabi-verka-10.jpg", "mg/sazabi-verka-11.jpg"],
+  },
+  {
+    name: "RX-78-02 Gundam (The Origin)",
+    grade: "mg",
+    series: "Mobile Suit Gundam: The Origin",
+    photos: ["mg/rx-78-02-origin-01.jpg", "mg/rx-78-02-origin-02.jpg"],
+  },
+  {
+    name: "Star Eternal",
+    grade: "other",
+    photos: ["other/star-eternal-01.jpg", "other/star-eternal-02.jpg", "other/star-eternal-03.jpg", "other/star-eternal-04.jpg", "other/star-eternal-05.jpg"],
+  },
 ];
 
 // Grades in display order. "core" grades always get a section, even when empty;
