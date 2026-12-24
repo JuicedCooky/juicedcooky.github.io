@@ -25,6 +25,11 @@
 
 export const BUILDS = [
   {
+    name: "Zagan",
+    grade: "hg",
+    photos: ["hg/zagan-01.jpg", "hg/zagan-02.jpg", "hg/zagan-03.jpg", "hg/zagan-04.jpg", "hg/zagan-05.jpg", "hg/zagan-06.jpg", "hg/zagan-07.jpg", "hg/zagan-08.jpg"],
+  },
+  {
     name: "Sazabi Ver.Ka",
     grade: "mg",
     series: "Char's Counterattack",
