@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal · Alan Zheng</title>
+  <meta name="description" content="What Alan Zheng does outside of work and school, including a log of Gunpla builds." />
+  <script src="../theme.js?v=20261223-6"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css?v=20261223-9" />
+  <link rel="stylesheet" href="../pages.css?v=20261223-9" />
+</head>
+<body>
+  <div id="tones" aria-hidden="true">
+    <div class="tone" data-tone="home"></div>
+    <div class="tone" data-tone="personal"></div>
+  </div>
+
+  <div id="grid" aria-hidden="true">
+    <div id="checker"></div>
+  </div>
+
+  <header id="home" data-section="personal">
+    <h1 id="title" aria-label="Alan Zheng">Alan Zheng</h1>
+
+    <nav id="menu" aria-label="Main">
+      <a class="menu-item" href="../"><span class="box"></span><span class="label">Home</span></a>
+      <a class="menu-item" href="../projects/"><span class="box"></span><span class="label">Projects</span></a>
+      <a class="menu-item" href="../contact/"><span class="box"></span><span class="label">Contact</span></a>
+      <a class="menu-item" href="../personal/" aria-current="page"><span class="box"></span><span class="label">Personal</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="ticker" data-text="04 // PERSONAL // OFF THE CLOCK" aria-hidden="true"></div>
+
+    <section class="page" data-section="personal" aria-labelledby="page-title">
+      <div class="page-head">
+        <div>
+          <h2 id="page-title" class="section-title">Personal</h2>
+          <p class="section-sub">// OFF THE CLOCK // <span class="accent">HOBBIES AND SIDE INTERESTS</span></p>
+          <p class="page-lead">What I get up to outside of work and school.</p>
+        </div>
+      </div>
+
+      <ol class="hub-grid">
+        <li>
+          <a class="hub-card" href="gunpla/">
+            <span class="hub-media" id="gunpla-cover">
+              <span class="hub-placeholder" aria-hidden="true">GUNPLA</span>
+            </span>
+            <span class="hub-body">
+              <span class="hub-num">01 // BUILD LOG</span>
+              <span class="hub-title">Gunpla Builds</span>
+              <span class="hub-text">Gundam model kits I've built, sorted by grade, from HG up to PG.</span>
+              <span class="hub-stats" id="gunpla-stats"></span>
+              <span class="hub-go">Open the build log &rsaquo;</span>
+            </span>
+          </a>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <script type="module">
+    // Show the live build count and the latest build's cover on the Gunpla card.
+    import { BUILDS, GRADES } from "./gunpla/builds.js";
+
+    const builds = BUILDS.filter((b) => b && b.name && b.photos?.length);
+    const stats = document.getElementById("gunpla-stats");
+    if (!builds.length) {
+      stats.textContent = "First builds coming soon";
+    } else {
+      const counts = GRADES
+        .map((g) => [g.label, builds.filter((b) => b.grade === g.id).length])
+        .filter(([, n]) => n)
+        .map(([label, n]) => `${label} ${n}`);
+      stats.textContent = `${builds.length} build${builds.length === 1 ? "" : "s"} // ${counts.join(" · ")}`;
+
+      const latest = [...builds].sort((a, b) => String(b.finished || "").localeCompare(String(a.finished || "")))[0];
+      const img = document.createElement("img");
+      img.src = /^(https?:)?\//.test(latest.photos[0]) ? latest.photos[0] : `gunpla/photos/${latest.photos[0]}`;
+      img.alt = "";
+      img.addEventListener("load", () => document.getElementById("gunpla-cover").replaceChildren(img), { once: true });
+    }
+  </script>
+  <script type="module" src="../main.js?v=20261221-3"></script>
+  <script type="module" src="../title.js?v=20261221-3"></script>
+  <script type="module" src="../menu.js?v=20261221-3"></script>
+  <script type="module" src="../burger.js?v=20261221-3"></script>
+  <script type="module" src="../snake.js?v=20261223-9"></script>
+  <script type="module" src="../sections.js?v=20261221-3"></script>
+</body>
+</html>

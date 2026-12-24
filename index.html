@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261223-7" />
+  <link rel="stylesheet" href="style.css?v=20261223-9" />
 </head>
 <body>
   <div id="tones" aria-hidden="true">
@@ -29,6 +29,7 @@
       <a class="menu-item" href="#home" aria-current="page"><span class="box"></span><span class="label">Home</span></a>
       <a class="menu-item" href="projects/"><span class="box"></span><span class="label">Projects</span></a>
       <a class="menu-item" href="contact/"><span class="box"></span><span class="label">Contact</span></a>
+      <a class="menu-item" href="personal/"><span class="box"></span><span class="label">Personal</span></a>
     </nav>
   </header>
 
@@ -94,7 +95,74 @@
       </div>
     </section>
 
-    <div class="ticker" data-text="03 // PROJECTS // PROJECT ARCHIVE" aria-hidden="true"></div>
+    <div class="ticker" data-text="03 // RESEARCH // HONOURS THESIS" aria-hidden="true"></div>
+
+    <section id="research" class="research" data-section="research" aria-labelledby="research-title">
+      <div class="section-head">
+        <h2 id="research-title" class="section-title">Research</h2>
+        <p class="section-sub">// HONOURS THESIS // <span class="accent">STATUS: COMPLETED APR 2026</span></p>
+      </div>
+
+      <article class="paper brackets">
+        <div class="paper-head">
+          <p class="paper-kicker">B.Sc. Honours Thesis <span class="sep">//</span> Ontario Tech University <span class="sep">//</span> VCLab</p>
+          <h3 class="paper-title">Assessing Generalization Catastrophic Forgetting in Multi-domain Continual Learning</h3>
+          <p class="paper-meta">Alan Zheng. Supervised by Kourosh Davoudi and Faisal Qureshi. April 2026.</p>
+          <div class="paper-actions">
+            <a class="action" href="https://github.com/JuicedCooky/thesis" target="_blank" rel="noopener">GitHub repo</a>
+            <a class="action" href="https://juicedcooky.github.io/thesis_ui_v2/" target="_blank" rel="noopener">Demo</a>
+          </div>
+        </div>
+
+        <div class="paper-body">
+          <div class="paper-setup">
+            <p class="paper-lead">
+              Most continual learning research teaches a model new classes within one dataset.
+              This thesis asks what happens when the tasks come from unrelated domains: can a
+              vision-language model keep learning without forgetting what it knew, and without
+              being told which task an image belongs to?
+            </p>
+
+            <ul class="intro-facts">
+              <li><span class="fact-label">Model</span><span class="fact-text">CLIP ViT-B/16, training both the vision and text encoders.</span></li>
+              <li><span class="fact-label">Tasks</span><span class="fact-text">DTD (textures), MNIST (digits), EuroSAT (satellite), Flowers, learned in that order.</span></li>
+              <li><span class="fact-label">Evaluation</span><span class="fact-text">11 datasets, seen and unseen, with no task IDs given to the model.</span></li>
+              <li><span class="fact-label">Methods</span><span class="fact-text">ZSCL (distillation and weight ensembling) alone and combined with OGD, SFAO, LoRA and ShareLoRA.</span></li>
+              <li><span class="fact-label">Training</span><span class="fact-text">5,000 iterations per task, AdamW with cosine decay.</span></li>
+            </ul>
+          </div>
+
+          <div class="paper-results" id="r-chart-box">
+            <div class="tabs" role="tablist" aria-label="Result metric" id="r-tabs"></div>
+            <p class="r-chart-title" id="r-chart-title"></p>
+            <ol class="r-chart" id="r-chart" aria-labelledby="r-chart-title"></ol>
+            <div class="r-tip" id="r-tip" hidden></div>
+            <p class="r-caption" id="r-caption"></p>
+            <p class="r-takeaway" id="r-takeaway" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <ul class="findings">
+          <li class="finding">
+            <span class="finding-num">01</span>
+            <h4 class="finding-title">OGD forgets the least</h4>
+            <p class="finding-text">Best average backward transfer (−0.53) and the highest final accuracy on the four trained tasks (93.19%).</p>
+          </li>
+          <li class="finding">
+            <span class="finding-num">02</span>
+            <h4 class="finding-title">LoRA generalizes best</h4>
+            <p class="finding-text">76.61% across all 11 datasets, up from 65.86% for the base model, while updating only 2.56% of the weights.</p>
+          </li>
+          <li class="finding">
+            <span class="finding-num">03</span>
+            <h4 class="finding-title">Domain definition matters</h4>
+            <p class="finding-text">SFAO hit 98.83% on EuroSAT, then lost 49.19 points of zero-shot accuracy on Flowers. Methods built for one domain can fail across many.</p>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <div class="ticker" data-text="04 // PROJECTS // PROJECT ARCHIVE" aria-hidden="true"></div>
 
     <section id="projects" class="projects" data-section="projects" aria-labelledby="projects-title">
       <div class="section-head">
@@ -133,7 +201,7 @@
       </div>
     </section>
 
-    <div class="ticker" data-text="04 // CONTACT // OPEN CHANNEL" aria-hidden="true"></div>
+    <div class="ticker" data-text="05 // CONTACT // OPEN CHANNEL" aria-hidden="true"></div>
 
     <section id="contact" class="contact" data-section="contact" aria-labelledby="contact-title">
       <div class="section-head">
@@ -175,8 +243,9 @@
   <script type="module" src="menu.js?v=20261221-3"></script>
   <script type="module" src="burger.js?v=20261221-3"></script>
   <script type="module" src="projects.js?v=20261221-3"></script>
+  <script type="module" src="research.js?v=20261223-8"></script>
   <script type="module" src="skills.js?v=20261223-3"></script>
-  <script type="module" src="snake.js?v=20261223-6"></script>
+  <script type="module" src="snake.js?v=20261223-9"></script>
   <script type="module" src="sections.js?v=20261221-3"></script>
 </body>
 </html>

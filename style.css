@@ -112,6 +112,16 @@ html[data-theme="dark"] .tone[data-tone="projects"] {
   --tone-end: #142538;         /* deep blue */
 }
 
+.tone[data-tone="personal"] {
+  --tone-start: #f6f6f8;       /* cool white */
+  --tone-end: #dde1ea;         /* steel grey */
+}
+
+html[data-theme="dark"] .tone[data-tone="personal"] {
+  --tone-start: #121519;       /* graphite */
+  --tone-end: #1f2430;         /* gunmetal */
+}
+
 html[data-theme="dark"] .tone[data-tone="contact"] {
   --tone-start: #14130f;       /* warm black */
   --tone-end: #2b1d15;         /* deep rust */
@@ -132,7 +142,8 @@ html[data-theme="dark"] .tone[data-tone="skills"] {
 
 body[data-section="skills"] .tone[data-tone="skills"],
 body[data-section="projects"] .tone[data-tone="projects"],
-body[data-section="contact"] .tone[data-tone="contact"] {
+body[data-section="contact"] .tone[data-tone="contact"],
+body[data-section="personal"] .tone[data-tone="personal"] {
   opacity: 1;
 }
 
@@ -1665,4 +1676,300 @@ html[data-theme="dark"] .node-label {
   .tree .node,
   .hub-ticks { opacity: 0; }
   .edge { stroke-dasharray: 1; stroke-dashoffset: 1; }
+}
+
+/* ---------- Research (thesis panel; see research.js) ---------- */
+
+.research {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3rem var(--side-pad) 6rem;
+  font-family: var(--font-mono);
+  color: var(--ink);
+  scroll-margin-top: 1rem;
+}
+
+.research + .ticker {
+  margin-top: 0;
+}
+
+.paper {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(6px);
+}
+
+.paper-head {
+  padding: 1.4rem 1.4rem 1.25rem;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(31, 43, 56, 0.04);
+}
+
+.paper-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.paper-kicker .sep {
+  margin: 0 0.3rem;
+  color: var(--muted);
+}
+
+.paper-title {
+  margin-top: 0.6rem;
+  max-width: 34ch;
+  font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+  line-height: 1.25;
+}
+
+.paper-meta {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.paper-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2rem;
+  padding: 1.6rem 1.4rem;
+}
+
+.paper-lead {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.paper-setup .intro-facts li {
+  grid-template-columns: 6.5rem 1fr;
+}
+
+/* Chart */
+
+.paper-results {
+  position: relative;          /* anchors the tooltip */
+}
+
+.r-chart-title {
+  margin-top: 1.1rem;
+  font-size: 0.85rem;
+}
+
+.r-chart {
+  --label-w: 9.5rem;
+  --value-w: 4.5rem;
+  --gap: 0.75rem;
+  position: relative;
+  list-style: none;
+  margin-top: 0.5rem;
+  padding-top: 1.4rem;         /* room for the reference line's label */
+}
+
+.r-row {
+  display: grid;
+  grid-template-columns: var(--label-w) minmax(0, 1fr) var(--value-w);
+  gap: var(--gap);
+  align-items: center;
+  padding: 0.45rem 0;
+  font-size: 0.75rem;
+  cursor: default;
+}
+
+.r-label {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* The baseline sits at zero: on the left for positive metrics, on the right for negative ones. */
+.r-track {
+  position: relative;
+  display: flex;
+  height: 10px;
+  border-left: 1px solid var(--ink);
+}
+
+.r-chart.negative .r-track {
+  justify-content: flex-end;
+  border-left: 0;
+  border-right: 1px solid var(--ink);
+}
+
+.r-bar {
+  height: 100%;
+  border-radius: 0 4px 4px 0;  /* rounded at the data end only */
+  background: var(--muted);
+  opacity: 0.5;
+}
+
+.r-chart.negative .r-bar {
+  border-radius: 4px 0 0 4px;
+}
+
+.r-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.r-row.best .r-label,
+.r-row.best .r-value {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.r-row.best .r-bar {
+  background: var(--accent);
+  opacity: 1;
+}
+
+.r-row:hover .r-bar {
+  opacity: 0.85;
+}
+
+.r-row.best:hover .r-bar {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .r-bar { transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, opacity 0.2s; }
+}
+
+/* Dashed reference line (the untrained model), drawn across the bar column. */
+.r-ref {
+  --at: 0;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--label-w) + var(--gap) + (100% - var(--label-w) - var(--value-w) - 2 * var(--gap)) * var(--at));
+  border-left: 1px dashed var(--ink);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.r-ref[hidden] {
+  display: none;
+}
+
+.r-ref-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% 0;
+  padding: 0 0.3rem;
+  font-size: 0.66rem;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--bg);       /* hides the dashed line behind its own label */
+}
+
+.r-caption {
+  margin-top: 0.75rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.r-takeaway {
+  margin-top: 0.6rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--accent);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.r-tip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-strong);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  transform: translate(12px, -110%);
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.r-tip[hidden] {
+  display: none;
+}
+
+.r-tip-rank {
+  color: var(--accent);
+}
+
+/* Findings */
+
+.findings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  border-top: 1px solid var(--panel-border);
+}
+
+.finding {
+  padding: 1.2rem 1.4rem 1.4rem;
+}
+
+.finding + .finding {
+  border-left: 1px solid var(--panel-border);
+}
+
+.finding-num {
+  font-size: 0.72rem;
+  color: var(--accent-warm);
+}
+
+.finding-title {
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+}
+
+.finding-text {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .paper-body {
+    grid-template-columns: 1fr;
+  }
+
+  .findings {
+    grid-template-columns: 1fr;
+  }
+
+  .finding + .finding {
+    border-left: 0;
+    border-top: 1px solid var(--panel-border);
+  }
+}
+
+@media (max-width: 480px) {
+  .r-chart {
+    --label-w: 6.5rem;
+    --value-w: 3.6rem;
+    --gap: 0.5rem;
+  }
+
+  .r-row { font-size: 0.68rem; }
+  .r-label { white-space: normal; }
+}
+
+/* Starting state for the reveal; research.js plays it when the section scrolls into view. */
+@media (prefers-reduced-motion: no-preference) {
+  .research .section-head,
+  .paper,
+  .finding { opacity: 0; }
 }

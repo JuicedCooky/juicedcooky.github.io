@@ -424,3 +424,398 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Personal hub ---------- */
+
+.crumb-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.crumb-link:hover,
+.crumb-link:focus-visible {
+  text-decoration: underline;
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 1.5rem;
+  list-style: none;
+}
+
+.hub-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  height: 100%;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+
+.hub-card:hover,
+.hub-card:focus-visible {
+  border-color: var(--ink);
+}
+
+.hub-card:focus-visible {
+  outline: 2px solid var(--glitch-b);
+  outline-offset: 3px;
+}
+
+.hub-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  margin: 1.1rem 0 1.1rem 1.1rem;
+  border: 1px solid var(--panel-border);
+  overflow: hidden;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 20px 20px,
+    var(--panel-strong);
+}
+
+.hub-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hub-placeholder {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--ink);
+  background: var(--panel-strong);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+}
+
+.hub-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.3rem 1.3rem 1.2rem;
+}
+
+.hub-num {
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+.hub-title {
+  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+  text-transform: uppercase;
+}
+
+.hub-text {
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.hub-stats {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.hub-go {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ---------- Gunpla build log ---------- */
+
+#grade-groups {
+  margin-top: 1.5rem;
+}
+
+.grade-group + .grade-group {
+  margin-top: 2.75rem;
+}
+
+.grade-group[hidden] {
+  display: none;
+}
+
+.grade-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.grade-title {
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.grade-badge {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.2rem 0.45rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.8rem;
+}
+
+.grade-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.grade-empty {
+  padding: 1.1rem 1.2rem;
+  border: 1px dashed var(--panel-border);
+  background: var(--panel);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.build-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+  list-style: none;
+}
+
+/* Same cut corner as the project cards. */
+.build-card {
+  --cut: 14px;
+  --edge: var(--panel-border);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  border: 1px solid var(--edge);
+  background:
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--edge) calc(50% - 1px) calc(50% + 0.5px), transparent calc(50% + 0.5px))
+      bottom right / var(--cut) var(--cut) no-repeat,
+    var(--panel);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.2s ease;
+}
+
+.build-card:hover,
+.build-card:focus-within {
+  --edge: var(--ink);
+}
+
+.build-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.build-open:focus-visible {
+  outline: 2px solid var(--glitch-b);
+  outline-offset: -4px;
+}
+
+.build-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--panel-strong);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.build-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.build-open:hover .build-media img {
+  transform: scale(1.03);
+}
+
+.build-count {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.photo-missing {
+  padding: 1rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: center;
+  word-break: break-all;
+}
+
+.build-body {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem 1rem;
+}
+
+.build-name {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+
+.build-sub {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ---------- Photo viewer ---------- */
+
+.viewer {
+  width: min(1100px, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+}
+
+.viewer::backdrop {
+  background: rgba(10, 14, 18, 0.72);
+  backdrop-filter: blur(3px);
+}
+
+.viewer-panel {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--panel-border);
+  background: var(--panel-strong);
+  background-color: var(--bg);
+}
+
+.viewer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.viewer-counter {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.viewer-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.viewer-frame {
+  display: grid;
+  place-items: center;
+  height: min(68dvh, 720px);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.viewer-frame img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.viewer-nav {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--ink);
+  background: var(--panel-strong);
+  color: var(--ink);
+  font: 700 1.3rem/1 var(--font-mono);
+  cursor: pointer;
+}
+
+.viewer-nav:hover,
+.viewer-nav:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.viewer-nav[hidden] {
+  visibility: hidden;
+  display: block;
+}
+
+.viewer-name {
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.viewer-meta {
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.viewer-notes {
+  margin-top: 0.5rem;
+  max-width: 70ch;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .hub-card {
+    grid-template-columns: 1fr;
+  }
+
+  .hub-media {
+    margin: 1rem 1rem 0;
+  }
+
+  .viewer-panel {
+    padding: 0.75rem;
+  }
+
+  .viewer-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On phones the arrows sit over the photo; swiping also works. */
+  .viewer-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+  }
+
+  .viewer-nav.prev { left: 0.25rem; }
+  .viewer-nav.next { right: 0.25rem; }
+
+  .viewer-frame {
+    height: min(60dvh, 560px);
+  }
+}
