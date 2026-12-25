@@ -1,7 +1,7 @@
 // Gunpla builds page: one section per grade, filter chips, and a photo viewer.
 // The grade filter is kept in the URL (#hg, #mg...). All content comes from builds.js.
 
-import { BUILDS, GRADES } from "./builds.js?v=20261225-2";
+import { BUILDS, GRADES } from "./builds.js?v=20261225-3";
 
 const $ = (id) => document.getElementById(id);
 const PHOTO_DIR = "photos/";

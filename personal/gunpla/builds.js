@@ -25,6 +25,12 @@
 
 export const BUILDS = [
   {
+    name: "Gundam Epyon",
+    grade: "rg",
+    series: "Mobile Suit Gundam Wing",
+    photos: ["rg/epyon-01.jpg", "rg/epyon-02.jpg", "rg/epyon-03.jpg", "rg/epyon-04.jpg"],
+  },
+  {
     name: "Hi-Nu Gundam",
     grade: "rg",
     series: "Char's Counterattack: Beltorchika's Children",
