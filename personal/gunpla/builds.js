@@ -25,6 +25,24 @@
 
 export const BUILDS = [
   {
+    name: "Hi-Nu Gundam",
+    grade: "rg",
+    series: "Char's Counterattack: Beltorchika's Children",
+    photos: ["rg/hi-nu-01.jpg", "rg/hi-nu-02.jpg", "rg/hi-nu-03.jpg", "rg/hi-nu-04.jpg", "rg/hi-nu-05.jpg", "rg/hi-nu-06.jpg", "rg/hi-nu-07.jpg"],
+  },
+  {
+    name: "Gelgoog Menace",
+    grade: "hg",
+    series: "Mobile Suit Gundam SEED Freedom",
+    photos: ["hg/gelgoog-menace-01.jpg", "hg/gelgoog-menace-02.jpg", "hg/gelgoog-menace-03.jpg", "hg/gelgoog-menace-04.jpg"],
+  },
+  {
+    name: "Gundam Virtue",
+    grade: "mg",
+    series: "Mobile Suit Gundam 00",
+    photos: ["mg/virtue-01.jpg", "mg/virtue-02.jpg", "mg/virtue-03.jpg", "mg/virtue-04.jpg"],
+  },
+  {
     name: "Strike Freedom Gundam",
     grade: "mgex",
     series: "Mobile Suit Gundam SEED Destiny",
