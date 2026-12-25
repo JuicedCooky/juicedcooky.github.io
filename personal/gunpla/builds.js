@@ -25,6 +25,18 @@
 
 export const BUILDS = [
   {
+    name: "Strike Freedom Gundam",
+    grade: "mgex",
+    series: "Mobile Suit Gundam SEED Destiny",
+    photos: ["mgex/strike-freedom-01.jpg", "mgex/strike-freedom-02.jpg", "mgex/strike-freedom-03.jpg", "mgex/strike-freedom-04.jpg", "mgex/strike-freedom-05.jpg", "mgex/strike-freedom-06.jpg", "mgex/strike-freedom-07.jpg"],
+  },
+  {
+    name: "Turn A Gundam",
+    grade: "mg",
+    series: "Turn A Gundam",
+    photos: ["mg/turn-a-01.jpg", "mg/turn-a-02.jpg", "mg/turn-a-03.jpg", "mg/turn-a-04.jpg", "mg/turn-a-05.jpg"],
+  },
+  {
     name: "Zagan",
     grade: "hg",
     photos: ["hg/zagan-01.jpg", "hg/zagan-02.jpg", "hg/zagan-03.jpg", "hg/zagan-04.jpg", "hg/zagan-05.jpg", "hg/zagan-06.jpg", "hg/zagan-07.jpg", "hg/zagan-08.jpg"],
