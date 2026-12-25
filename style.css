@@ -636,6 +636,19 @@ main {
   color: var(--bg);
 }
 
+/* The one button that should stand out in a row (the résumé download). */
+.action-primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.action-primary:hover,
+.action-primary:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 .action[aria-disabled="true"] {
   opacity: 0.45;
   pointer-events: none;

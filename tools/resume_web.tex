@@ -1,0 +1,196 @@
+%-------------------------
+% Public one-page resume for juicedcooky.github.io (Alan_Zheng_Resume.pdf).
+% Curated from resume/original/resume_og.tex: same wording, a subset of the bullets,
+% no phone number. Rebuild with tools/build-resume.sh after changing it.
+%-------------------------
+% Resume in Latex
+% Author : Alan Zheng
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-3pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \small#1 & \small#2 \\
+    \end{tabular*}\vspace{-3pt}
+}
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Alan Zheng} \\ \vspace{4pt}
+    \small
+    \href{mailto:alanzheng2004@outlook.com}{\underline{alanzheng2004@outlook.com}} $|$ 
+    \href{https://github.com/JuicedCooky}{\underline{github.com/JuicedCooky}} $|$ 
+    \href{https://juicedcooky.github.io/}{\underline{juicedcooky.github.io}} $|$ 
+    \href{https://www.linkedin.com/in/alan-zheng-b64a9a217/}{\underline{linkedin.com/in/alan-zheng-b64a9a217}}
+\end{center}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Contract Full-Stack Developer}{Jul. 2026 -- Present}
+      {Kawartha Waterfront Cottage}{Remote}
+      \resumeItemListStart
+        \resumeItem{Built and deployed a live vacation-rental marketing website as a React/Vite SPA with client-side routing across Home, Gallery, Amenities, Activities, and 3D iGuide tour views, served under a custom domain via an automated \texttt{gh-pages} publish pipeline.}
+        \resumeItem{Decoupled all property media from the codebase by architecting a CDN-driven asset pipeline, storing photos and video in an AWS S3 bucket served through CloudFront and resolved at runtime via JSON manifests and environment-configurable base URLs.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Undergraduate Teaching Assistant}{Jan. 2025 -- Apr. 2025}
+      {Ontario Tech University}{Oshawa, Ontario}
+      \resumeItemListStart
+        \resumeItem{Utilized C++ to instruct students on core paradigms, focusing on Object-Oriented Programming (OOP), Design Patterns, and Data Structures.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Customer Service Representative / Acting Floor Manager}{Jun. 2023 -- Present}
+      {Longos}{Markham, Ontario}
+      \resumeItemListStart
+        \resumeItem{Diagnosed and resolved critical technical issues in POS architectures and backend infrastructure, reducing operational downtime.}
+    \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+%-----------RESEARCH-----------
+\section{Research}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+    {Thesis Project: Continual Learning Methods on Multi-Domain Tasks}{Sept. 2025 -- Present}
+    {Ontario Tech University}{Oshawa, Ontario}
+    \resumeItemListStart
+        \resumeItem{Benchmarked state-of-the-art continual learning algorithms (LoRA, SharaLoRA, OGD, SFAO, Replay, etc.) to mitigate catastrophic forgetting across 10+ distinct domain datasets.}
+        \resumeItem{Yielded a 50\% reduction in absolute error rates over baseline state-of-the-art continual learning frameworks during rigorous benchmark evaluations.}
+    \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{GTA Livability Index} $|$ \emph{Python, GeoPandas, MapLibre GL JS}}{Nov. 2026 -- Present}
+          \resumeItemListStart
+            \resumeItem{Built a zero-backend geospatial dashboard ranking Greater Toronto Area municipalities by user-weighted affordability and livability, with a Python medallion data pipeline (pandas, GeoPandas, Pydantic) producing size-budgeted TopoJSON and Parquet files that the browser scores live with MapLibre GL.}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{BLE Radar: Bluetooth Tracking \& Localization App} $|$ \emph{Kotlin, Android, Mapbox}}{Nov. 2026}
+          \resumeItemListStart
+            \resumeItem{Implemented a weighted Levenberg-Marquardt trilateration solver from scratch to locate nearby BLE devices from distance-only readings taken as the user walks, with multi-start search, mirror-ambiguity detection, and error-radius estimates, verified with JUnit tests.}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{Price Highlighter} $|$ \emph{JavaScript, WebExtensions API}}{Oct. 2026}
+          \resumeItemListStart
+            \resumeItem{Built a Firefox extension (Manifest V3, vanilla JavaScript) that detects prices in 40+ currencies on any web page, converts them using live exchange rates, and colour-codes each by its position in a user-defined price range.}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{gesture\_os} $|$ \emph{Python, MediaPipe, OpenCV, Tkinter}}{Sept. 2026 -- Nov. 2026}
+          \resumeItemListStart
+            \resumeItem{Built a real-time gesture- and gaze-controlled desktop input system in Python, integrating two concurrent MediaPipe computer-vision pipelines (hand tracking, 478-point face/iris tracking) into a single low-latency capture loop with a custom Tkinter UI.}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Ontario Tech University}{Sept. 2022 -- June 2026}
+      {Co-op Bachelor of Science in Computer Science $|$ Cumulative GPA: 3.65}{Oshawa, Ontario}
+  \resumeSubHeadingListEnd
+
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: Java, Python, C/C++, C\#, Rust, Kotlin, HTML/CSS, Dart, JavaScript, TypeScript} \\
+     \textbf{Frameworks}{: React, Node.js, Flutter, Tauri, Bulma, Vue, Tailwind} \\
+     \textbf{Developer Tools}{: Git, VS Code, Android Studio, Unity, Blender, Claude Code, Overleaf/LaTeX, Vite, Microsoft Excel} \\
+     \textbf{Libraries}{: PyTorch, Transformers, TensorFlow, NumPy, Pandas, Matplotlib, OpenCV, fastAPI, three.js} \\
+     \textbf{Infrastructure \& Databases}{: PostgreSQL, Redis, Firebase, Sharcnet/Alliance Canada, AWS (IAM, S3, CloudFront, Lambda, ECR), Docker, Linux, GitHub Actions, Google Console} \\
+     \textbf{Networking \& Protocols}{: TCP, WebSockets, HTTP, REST}
+    }}
+ \end{itemize}
+
+%-------------------------------------------
+\end{document}
