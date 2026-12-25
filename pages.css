@@ -550,7 +550,7 @@
 .grade-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.4rem 1rem;
   margin-bottom: 1rem;
@@ -587,11 +587,57 @@
   color: var(--muted);
 }
 
-.build-grid {
+/* One horizontal, snapping row of cards per grade. */
+.build-track {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  grid-auto-flow: column;
+  /* About 3¼ cards per view on wide screens, one and a peek on phones. */
+  grid-auto-columns: min(340px, max(min(72vw, 280px), calc((100% - 2rem) / 3.25)));
   gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+  padding-bottom: 0.75rem;
   list-style: none;
+}
+
+.build-track > .build-card {
+  scroll-snap-align: start;
+}
+
+.slide-nav {
+  display: flex;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.slide-nav[hidden] {
+  display: none;
+}
+
+.slide-btn {
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--ink);
+  background: var(--panel-strong);
+  color: var(--ink);
+  font: 700 1.1rem/1 var(--font-mono);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.slide-btn:hover:not(:disabled),
+.slide-btn:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.slide-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 /* Same cut corner as the project cards. */

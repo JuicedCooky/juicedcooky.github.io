@@ -68,15 +68,51 @@ for (const g of shownGrades) {
   section.append(head);
 
   if (list.length) {
-    const grid = el("ol", "build-grid");
-    for (const b of list) grid.append(card(b));
-    section.append(grid);
+    const track = el("ol", "build-track");
+    track.setAttribute("aria-label", `${g.name} builds`);
+    for (const b of list) track.append(card(b));
+    section.append(track);
+    slider(head, track, g.label);
   } else {
     section.append(el("p", "grade-empty", `No ${g.label} builds posted yet.`));
   }
 
   groups.append(section);
   sections.set(g.id, section);
+}
+
+// A grade's builds sit in one horizontal row that scrolls and snaps card by card.
+// Previous/next buttons in the grade header page through it and grey out at either end;
+// they stay hidden while every card fits on screen.
+function slider(head, track, label) {
+  const nav = el("div", "slide-nav");
+  const prev = el("button", "slide-btn", "\u2039");
+  const next = el("button", "slide-btn", "\u203a");
+  prev.type = next.type = "button";
+  prev.setAttribute("aria-label", `Previous ${label} builds`);
+  next.setAttribute("aria-label", `Next ${label} builds`);
+  nav.append(prev, next);
+  head.append(nav);
+
+  const step = () => {
+    const first = track.firstElementChild;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const cardW = first ? first.getBoundingClientRect().width + gap : track.clientWidth;
+    // Move by as many whole cards as fit, at least one.
+    return Math.max(1, Math.floor((track.clientWidth + gap) / cardW)) * cardW;
+  };
+  prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
+  next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
+
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    nav.hidden = max <= 1;
+    prev.disabled = track.scrollLeft <= 1;
+    next.disabled = track.scrollLeft >= max - 1;
+  };
+  track.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(track);
+  update();
 }
 
 function card(b) {
