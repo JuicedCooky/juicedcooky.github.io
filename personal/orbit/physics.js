@@ -1,0 +1,150 @@
+// Physics for the orbit slingshot. No DOM in here, so it also runs in Node.
+//
+// Bodies are discs that attract each other with F = G·m₁·m₂/r², stepped with leapfrog so orbits
+// don't gain or lose energy. When two discs touch, a damped spring pushes them apart. The same
+// contact force F acts on both, and each body's load is F spread across its own diameter, so the
+// smaller body is always closer to breaking.
+
+export const G = 14400;
+export const DT = 1 / 1200;            // simulated seconds per step
+export const STRENGTH = 65000;         // load at which a body breaks
+const STIFFNESS = 4e5;                 // contact spring
+const DAMPING = 0.2;                   // fraction of critical; the bounce loses roughly half its speed
+const FRICTION = 0.4;
+const DAMAGE_FLOOR = 0.15;             // knocks below this fraction of STRENGTH leave no mark
+
+export const KINDS = {
+  star: { name: "Star", mass: 1000, radius: 46 },
+  planet: { name: "Planet", mass: 60, radius: 18 },
+  third: { name: "Third body", mass: 500, radius: 34 },
+};
+
+export function makeBody(id, x, y, vx = 0, vy = 0) {
+  const { mass, radius } = KINDS[id];
+  return { id, mass, radius, x, y, vx, vy, ax: 0, ay: 0, angle: 0, spin: 0, damage: 0, broken: false };
+}
+
+// `contacts` maps "idA|idB" to { a, b, force, peak, nx, ny }; the normal points from a to b.
+export function makeWorld(bodies = []) {
+  return { bodies, contacts: new Map() };
+}
+
+export function cloneWorld(world) {
+  return makeWorld(world.bodies.map((b) => ({ ...b })));
+}
+
+function accelerate(world) {
+  const { bodies, contacts } = world;
+  for (const b of bodies) { b.ax = 0; b.ay = 0; b.torque = 0; }
+
+  for (let i = 0; i < bodies.length; i++) {
+    for (let j = i + 1; j < bodies.length; j++) {
+      const a = bodies[i], b = bodies[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const r = Math.hypot(dx, dy) || 1e-6;
+      const nx = dx / r, ny = dy / r;
+      const pull = (G * a.mass * b.mass) / (r * r);
+      let fx = nx * pull, fy = ny * pull;   // force on a; b gets the opposite
+
+      const overlap = a.radius + b.radius - r;
+      const key = `${a.id}|${b.id}`;
+      const touching = contacts.get(key);
+      if (overlap > 0) {
+        const reduced = (a.mass * b.mass) / (a.mass + b.mass);
+        const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        const force = Math.max(0, STIFFNESS * overlap + 2 * DAMPING * Math.sqrt(STIFFNESS * reduced) * closing);
+
+        // Friction opposes the surfaces sliding past each other, and sets both bodies spinning.
+        const tx = -ny, ty = nx;
+        const slide = (a.vx - b.vx) * tx + (a.vy - b.vy) * ty + a.spin * a.radius + b.spin * b.radius;
+        const drag = Math.max(-FRICTION * force, Math.min(FRICTION * force, slide * reduced * 60));
+
+        fx -= nx * force + tx * drag;
+        fy -= ny * force + ty * drag;
+        a.torque -= drag * a.radius;
+        b.torque -= drag * b.radius;
+
+        const c = touching || { a, b, peak: 0 };
+        Object.assign(c, { force, nx, ny, peak: Math.max(c.peak, force) });
+        contacts.set(key, c);
+      } else if (touching) {
+        contacts.delete(key);
+      }
+
+      a.ax += fx / a.mass; a.ay += fy / a.mass;
+      b.ax -= fx / b.mass; b.ay -= fy / b.mass;
+    }
+  }
+}
+
+// Share of its strength a body is using under a contact force. 1 or more breaks it.
+export const load = (body, force) => force / (2 * body.radius) / STRENGTH;
+
+// Kick, drift, kick. Returns the contacts that ended during this step.
+export function step(world, dt = DT) {
+  const { bodies, contacts } = world;
+  if (!world.ready) { accelerate(world); world.ready = true; }
+  const before = [...contacts.values()];
+  const kick = () => {
+    for (const b of bodies) {
+      b.vx += b.ax * dt / 2;
+      b.vy += b.ay * dt / 2;
+      b.spin += b.torque / (0.5 * b.mass * b.radius ** 2) * dt / 2;
+    }
+  };
+  kick();
+  for (const b of bodies) {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.angle += b.spin * dt;
+  }
+  accelerate(world);
+  kick();
+
+  for (const c of contacts.values()) {
+    for (const b of [c.a, c.b]) if (load(b, c.force) >= 1) b.broken = true;
+  }
+  const ended = before.filter((c) => !contacts.has(`${c.a.id}|${c.b.id}`));
+  for (const c of ended) {
+    for (const b of [c.a, c.b]) {
+      const l = load(b, c.peak);
+      if (l > DAMAGE_FLOOR) b.damage += l * l;
+      if (b.damage >= 1) b.broken = true;
+    }
+  }
+  return ended;
+}
+
+export function centreOfMass(bodies) {
+  const m = bodies.reduce((s, b) => s + b.mass, 0) || 1;
+  const sum = (k) => bodies.reduce((s, b) => s + b.mass * b[k], 0) / m;
+  return { x: sum("x"), y: sum("y"), vx: sum("vx"), vy: sum("vy") };
+}
+
+// Move to the frame where the centre of mass stands still. Relative motion is unchanged.
+export function zeroDrift(world) {
+  const c = centreOfMass(world.bodies);
+  for (const b of world.bodies) { b.vx -= c.vx; b.vy -= c.vy; }
+  return c;
+}
+
+export function circularSpeed(a, b, r) {
+  return Math.sqrt((G * (KINDS[a].mass + KINDS[b].mass)) / r);
+}
+
+// Exact two-body answer: where is this pair heading?
+export function classify(a, b) {
+  const mu = G * (a.mass + b.mass);
+  const x = b.x - a.x, y = b.y - a.y, vx = b.vx - a.vx, vy = b.vy - a.vy;
+  const r = Math.hypot(x, y);
+  const energy = (vx * vx + vy * vy) / 2 - mu / r;
+  const h = x * vy - y * vx;
+  const e = Math.sqrt(Math.max(0, 1 + (2 * energy * h * h) / (mu * mu)));
+  const closest = (h * h) / mu / (1 + e);
+  const outbound = x * vx + y * vy > 0;
+  let type;
+  if (energy >= 0 && outbound) type = "escape";
+  else if (closest <= a.radius + b.radius) type = "impact";
+  else type = energy >= 0 ? "escape" : "orbit";
+  return { type, e, energy, closest };
+}
