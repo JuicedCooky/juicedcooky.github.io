@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Forgetting Machine · Alan Zheng</title>
+  <meta name="description" content="Teach a tiny neural network to recognize your doodles, then teach it something new and watch it forget. Runs entirely in your browser." />
+  <link rel="canonical" href="https://juicedcooky.github.io/personal/forgetting/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Alan Zheng" />
+  <meta property="og:title" content="The Forgetting Machine · Alan Zheng" />
+  <meta property="og:description" content="Teach a tiny neural network to recognize your doodles, then teach it something new and watch it forget. Runs entirely in your browser." />
+  <meta property="og:url" content="https://juicedcooky.github.io/personal/forgetting/" />
+  <meta property="og:image" content="https://juicedcooky.github.io/project_assets/og/og-default.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Alan Zheng, software developer" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Forgetting Machine · Alan Zheng" />
+  <meta name="twitter:description" content="Teach a tiny neural network to recognize your doodles, then teach it something new and watch it forget. Runs entirely in your browser." />
+  <meta name="twitter:image" content="https://juicedcooky.github.io/project_assets/og/og-default.jpg" />
+  <script src="../../theme.js?v=20261223-6"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../style.css?v=20261225-5" />
+  <link rel="stylesheet" href="../../pages.css?v=20261225-4" />
+  <link rel="stylesheet" href="forgetting.css?v=20261226-1" />
+</head>
+<body>
+  <div id="tones" aria-hidden="true">
+    <div class="tone" data-tone="home"></div>
+    <div class="tone" data-tone="personal"></div>
+  </div>
+
+  <div id="grid" aria-hidden="true">
+    <div id="checker"></div>
+  </div>
+
+  <header id="home" data-section="personal">
+    <h1 id="title" aria-label="Alan Zheng">Alan Zheng</h1>
+
+    <nav id="menu" aria-label="Main">
+      <a class="menu-item" href="../../"><span class="box"></span><span class="label">Home</span></a>
+      <a class="menu-item" href="../../projects/"><span class="box"></span><span class="label">Projects</span></a>
+      <a class="menu-item" href="../../contact/"><span class="box"></span><span class="label">Contact</span></a>
+      <a class="menu-item" href="../" aria-current="page"><span class="box"></span><span class="label">Personal</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="ticker" data-text="04 // PERSONAL // THE FORGETTING MACHINE" aria-hidden="true"></div>
+
+    <section class="page" data-section="personal" aria-labelledby="page-title">
+      <div class="page-head">
+        <div>
+          <p class="crumbs"><a class="crumb-link" href="../">Personal</a><span class="sep">/</span>Forgetting</p>
+          <h2 id="page-title" class="section-title">The Forgetting Machine</h2>
+          <p class="section-sub">// NEURAL NETWORK TOY // <span class="accent">TEACH IT, THEN WATCH IT FORGET</span></p>
+          <p class="page-lead">Two small neural networks take the same two lessons. Neural networks tend to lose old skills when they learn new ones, which is called catastrophic forgetting. One of these has a simple defence.</p>
+        </div>
+      </div>
+
+      <div class="lesson-bar brackets">
+        <div class="filters" role="group" aria-label="Lessons">
+          <button type="button" class="filter-chip" id="teach-A">Lesson 1: circles and squares</button>
+          <button type="button" class="filter-chip" id="teach-B">Lesson 2: stars and triangles</button>
+          <button type="button" class="filter-chip" id="start-over">Start over</button>
+        </div>
+        <p class="lesson-status" id="lesson-status" role="status"></p>
+      </div>
+
+      <div class="forget-grid">
+        <section class="pad-card" aria-labelledby="pad-title">
+          <h3 class="net-title" id="pad-title">Your drawing</h3>
+          <p class="net-sub">Both networks guess as you draw.</p>
+          <canvas id="pad" role="img" aria-label="Drawing pad. The buttons below can draw a shape for you."></canvas>
+          <button type="button" class="filter-chip" id="pad-clear">Clear</button>
+          <p class="panel-label">Draw one for me</p>
+          <div class="filters" role="group" aria-label="Draw an example">
+              <button type="button" class="filter-chip" data-example="0">Circle</button>
+              <button type="button" class="filter-chip" data-example="1">Square</button>
+              <button type="button" class="filter-chip" data-example="2">Star</button>
+              <button type="button" class="filter-chip" data-example="3">Triangle</button>
+          </div>
+          <p class="panel-label">Add my drawing to its lessons as a</p>
+          <div class="filters" role="group" aria-label="Add my drawing to its lessons">
+              <button type="button" class="filter-chip" data-teach="0">Circle</button>
+              <button type="button" class="filter-chip" data-teach="1">Square</button>
+              <button type="button" class="filter-chip" data-teach="2">Star</button>
+              <button type="button" class="filter-chip" data-teach="3">Triangle</button>
+          </div>
+          <p class="form-note" id="pad-note" role="status"></p>
+        </section>
+
+        <section class="net-card" id="net-plain" aria-labelledby="net-plain-title">
+          <h3 class="net-title" id="net-plain-title">No protection</h3>
+          <p class="net-sub">Only sees the current lesson.</p>
+          <p class="net-says"></p>
+          <ul class="guesses"></ul>
+          <p class="panel-label">Exam score, by lesson step</p>
+          <div class="chart"></div>
+        </section>
+
+        <section class="net-card" id="net-replay" aria-labelledby="net-replay-title">
+          <h3 class="net-title" id="net-replay-title">With replay</h3>
+          <p class="net-sub">Mixes a few old drawings into each new lesson.</p>
+          <p class="net-says"></p>
+          <ul class="guesses"></ul>
+          <p class="panel-label">Exam score, by lesson step</p>
+          <div class="chart"></div>
+          <label class="memory-label" for="memory-size"><span>Old drawings kept per lesson</span><output id="memory-count"></output></label>
+          <input type="range" id="memory-size" min="2" max="40" step="2" value="20">
+          <canvas id="memory" role="img" aria-label="The old drawings this network keeps"></canvas>
+        </section>
+      </div>
+
+      <details class="card-more score-table">
+        <summary>Scores as a table</summary>
+        <table>
+          <thead><tr><th scope="col">After</th><th scope="col">Network</th><th scope="col">Circles and squares</th><th scope="col">Stars and triangles</th></tr></thead>
+          <tbody id="score-rows"></tbody>
+        </table>
+      </details>
+
+      <div class="forget-notes">
+        <p><b>What's happening.</b> Everything a network knows is stored in one shared set of weights. Lesson 2 adjusts those weights for stars and triangles, and nothing tells it to keep the parts that recognized circles and squares. Replay fixes that by continuing to practise on a few saved drawings.</p>
+        <p><b>It's real training.</b> Each network has about 50,000 weights and learns live on your device, so your drawings never leave it. The lessons use generated shapes plus any doodles you add, and exam scores come from 80 fresh generated drawings per lesson. The settings were chosen so the effect shows up in a few seconds.</p>
+        <p><b>Why I made it.</b> My thesis compares ways to reduce this same problem in much larger models. <a class="crumb-link" href="../../#research">See the research</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="../../main.js?v=20261221-3"></script>
+  <script type="module" src="../../title.js?v=20261221-3"></script>
+  <script type="module" src="../../menu.js?v=20261221-3"></script>
+  <script type="module" src="../../burger.js?v=20261221-3"></script>
+  <script type="module" src="forgetting.js?v=20261226-1"></script>
+  <script type="module" src="../../snake.js?v=20261225-4"></script>
+  <script type="module" src="../../sections.js?v=20261221-3"></script>
+</body>
+</html>
