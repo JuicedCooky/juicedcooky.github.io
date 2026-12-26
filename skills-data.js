@@ -22,11 +22,11 @@ export const BRANCHES = [
     skills: [
       {
         name: "AWS", abbr: "AWS",
-        note: "Hosts the Kawartha Waterfront Cottage site and the thesis model API.",
+        note: "Media CDN and analytics backend for the Kawartha Waterfront Cottage site; thesis model API.",
         children: [
-          { name: "Lambda", abbr: "λ", note: "Serverless backend for the cottage site; serves containerized thesis models." },
-          { name: "S3", abbr: "S3", note: "Static hosting for the cottage site." },
-          { name: "CloudFront", abbr: "CF", note: "CDN in front of the cottage site." },
+          { name: "Lambda", abbr: "λ", note: "Signs GA4 API calls for the cottage site's owner dashboard; serves containerized thesis models." },
+          { name: "S3", abbr: "S3", note: "Stores the cottage site's photos and video." },
+          { name: "CloudFront", abbr: "CF", note: "Serves the cottage site's photos and video." },
           { name: "ECR", abbr: "ECR", note: "Registry for the thesis model images." },
         ],
       },
