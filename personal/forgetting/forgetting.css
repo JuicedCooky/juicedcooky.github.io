@@ -1,0 +1,274 @@
+/* The forgetting machine. Loads after style.css and pages.css. */
+
+:root {
+  --task-a: #2a78d6;           /* circles and squares; both checked for colour blindness */
+  --task-b: #eb6834;           /* stars and triangles */
+}
+
+html[data-theme="dark"] {
+  --task-a: #3987e5;
+  --task-b: #d95926;
+}
+
+[data-task="A"] { --task: var(--task-a); }
+[data-task="B"] { --task: var(--task-b); }
+
+.lesson-bar,
+.pad-card,
+.net-card {
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+}
+
+.lesson-bar {
+  margin-bottom: 1.5rem;
+  padding: 1.1rem;
+}
+
+.lesson-status {
+  min-height: 3.2em;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.filter-chip:disabled,
+#memory-size:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.filter-chip.next {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.forget-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.pad-card,
+.net-card {
+  padding: 1.1rem;
+}
+
+.net-title {
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.net-sub {
+  margin-top: 0.3rem;
+  min-height: 2.9em;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+#pad {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--ink);
+  background: var(--panel-strong);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pad-card .panel-label {
+  margin: 1.1rem 0 0.6rem;
+}
+
+.net-says {
+  margin: 0.4rem 0 0.7rem;
+  font-size: 1.05rem;
+}
+
+.guesses {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1.3rem;
+  list-style: none;
+  font-size: 0.74rem;
+}
+
+.guesses li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 2.6rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.guess-bar {
+  height: 0.7rem;
+  background: var(--panel-border);
+}
+
+.guess-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--task);
+}
+
+.guess-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-legend {
+  display: grid;
+  gap: 0.25rem;
+  list-style: none;
+  font-size: 0.74rem;
+}
+
+.chart-legend li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chart-legend i {
+  width: 16px;
+  height: 2px;
+  background: var(--task);
+}
+
+.chart-plot {
+  position: relative;
+}
+
+.chart-plot svg {
+  display: block;
+}
+
+.chart-plot text {
+  fill: var(--muted);
+  font: 700 10.5px var(--font-mono);
+}
+
+.grid-line { stroke: var(--panel-border); }
+.lesson-line { stroke: var(--muted); stroke-dasharray: 3 4; }
+.cross-hair { stroke: var(--ink); }
+
+.score-line {
+  fill: none;
+  stroke: var(--task);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.score-dot {
+  fill: var(--task);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.chart-tip {
+  position: absolute;
+  top: 34px;
+  width: 140px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.chart-tip [data-task]::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+  background: var(--task);
+}
+
+.memory-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.1rem;
+  font-size: 0.74rem;
+}
+
+#memory-size {
+  width: 100%;
+  height: 1.9rem;
+  accent-color: var(--accent);
+}
+
+#memory {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+#memory[hidden] {
+  display: none;
+}
+
+.score-table {
+  margin-top: 1.5rem;
+}
+
+.score-table table {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+}
+
+.score-table th,
+.score-table td {
+  padding: 0.45rem 0.6rem 0.45rem 0;
+  border-bottom: 1px solid var(--panel-border);
+  text-align: left;
+  font-size: 0.74rem;
+}
+
+.forget-notes {
+  margin-top: 1.75rem;
+  max-width: 72ch;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.forget-notes p + p {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 1000px) {
+  .forget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pad-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .forget-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Room to scroll past the pad with a thumb. */
+  #pad {
+    max-width: 260px;
+  }
+
+  .net-sub {
+    min-height: 0;
+    margin-bottom: 0.9rem;
+  }
+}
