@@ -1,7 +1,7 @@
 // Orbit slingshot: input, drawing and readouts. The physics is in physics.js.
 import {
-  G, DT, KINDS, makeBody, makeWorld, cloneWorld, step, load, centreOfMass, zeroDrift, circularSpeed, classify,
-} from "./physics.js?v=20261226-1";
+  G, DT, KINDS, makeBody, makeWorld, cloneWorld, step, load, centreOfMass, zeroDrift, separate, circularSpeed, classify,
+} from "./physics.js?v=20261226-2";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("orbit-canvas");
@@ -23,6 +23,10 @@ const LEVELS = [
   [0.08, "#23509b"], [0.16, "#1f8fb5"], [0.3, "#4fc08d"], [0.5, "#f2d64b"], [0.75, "#f28a30"], [1.05, "#e8384f"],
 ];
 
+const ORDER = ["star", "third", "planet"];
+const DEFAULTS = Object.fromEntries(ORDER.map((id) => [id, { ...KINDS[id] }]));
+let speed = 1;
+
 let world, carry = 0, time = 0, chaos = false, paused = false, visible = true;
 let aim = null;                   // { start, now, preview } while a shot is being lined up
 let trails = {}, stress = {}, cracks = {}, breaking = {}, debris = [], lost = new Set();
@@ -38,7 +42,7 @@ function add(body) {
   world.bodies = world.bodies.filter((b) => b.id !== body.id);
   for (const [key, c] of world.contacts) if (c.a.id === body.id || c.b.id === body.id) world.contacts.delete(key);
   world.bodies.push(body);
-  world.bodies.sort((a, b) => b.mass - a.mass);
+  world.bodies.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   world.ready = false;
   trails[body.id] = [];
   stress[body.id] = {};
@@ -86,8 +90,16 @@ function launch(x, y, vx, vy) {
 
 function launchCircular() {
   restock();
-  const { x, y } = get("star");
-  launch(x + 180, y, 0, -circularSpeed("star", "planet", 180));
+  const r = Math.max(180, KINDS.star.radius + KINDS.planet.radius + 30);
+  launchFrom(r, 0, 0, -circularSpeed("star", "planet", r));
+}
+
+// Launch relative to the star, turned so the planet starts on the side away from the third body.
+function launchFrom(x, y, vx, vy) {
+  const star = get("star"), third = get("third");
+  const a = third ? Math.atan2(star.y - third.y, star.x - third.x) : 0;
+  const c = Math.cos(a), s = Math.sin(a);
+  launch(star.x + x * c - y * s, star.y + x * s + y * c, vx * c - vy * s, vx * s + vy * c);
 }
 
 /* ---------- Each frame ---------- */
@@ -105,7 +117,7 @@ function advance(seconds) {
   for (const c of world.contacts.values()) {
     if (Math.max(load(c.a, c.force), load(c.b, c.force)) > 0.25) slowFor = Math.max(slowFor, 0.12);
   }
-  const rate = slowFor > 0 || Object.keys(breaking).length ? SLOW : 1;
+  const rate = slowFor > 0 || Object.keys(breaking).length ? Math.min(SLOW, speed) : speed;
   carry += seconds * rate;
   while (carry >= DT) {
     carry -= DT;
@@ -117,6 +129,7 @@ function advance(seconds) {
       if (!c.felt && Math.max(load(c.a, c.force), load(c.b, c.force)) > 0.25) {
         c.felt = true;
         slowFor = 0.35;
+        carry = Math.min(carry, seconds * SLOW);   // slow down now, not next frame
         if (!reduceMotion) shake = 5;
       }
     }
@@ -553,11 +566,58 @@ $("orbit-chaos").addEventListener("click", (e) => {
 $("orbit-circular").addEventListener("click", launchCircular);
 $("orbit-crash").addEventListener("click", () => {
   restock();
-  const { x, y } = get("star");
-  launch(x + 230, y - 60, -330, 60);
+  launchFrom(Math.max(230, KINDS.star.radius + KINDS.planet.radius + 50), -60, -330, 60);
 });
 $("orbit-pause").addEventListener("click", () => setPaused(!paused));
 $("orbit-reset").addEventListener("click", () => { reset(); setPaused(false); });
+
+/* ---------- Settings ---------- */
+
+// Every slider runs 0 to 1 on a log scale, so small and large values are equally easy to set.
+function slider(host, label, name, min, max, value, format, change) {
+  const row = document.createElement("label");
+  row.className = "setting";
+  row.innerHTML = `<span>${label}</span><output></output><input type="range" min="0" max="1" step="0.005">`;
+  const input = row.querySelector("input"), output = row.querySelector("output");
+  input.setAttribute("aria-label", name);
+  const show = (v) => { output.textContent = format(v); input.setAttribute("aria-valuetext", format(v)); };
+  const set = (v) => { input.value = Math.log(v / min) / Math.log(max / min); show(v); };
+  input.addEventListener("input", () => {
+    const v = min * (max / min) ** input.value;
+    show(v);
+    change(v);
+  });
+  set(value);
+  host.append(row);
+  return () => { set(value); change(value); };
+}
+
+// Applies to the body already in play as well as the next one launched.
+function setBody(id, key, value) {
+  KINDS[id][key] = value;
+  const b = get(id);
+  if (!b) return;
+  b[key] = value;
+  if (key === "radius") separate(world);
+  zeroDrift(world);
+  world.ready = false;
+}
+
+const restore = [slider($("speed-setting"), "Speed", "Simulation speed", 0.1, 4, 1, (v) => `${v.toFixed(v < 1 ? 2 : 1)}×`, (v) => { speed = v; })];
+for (const id of ["star", "planet", "third"]) {
+  const group = document.createElement("div");
+  group.className = "setting-group";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", KINDS[id].name);
+  group.innerHTML = `<p class="stress-name"><i style="background:${COLORS[id]}"></i>${KINDS[id].name}</p>`;
+  $("body-settings").append(group);
+  const whole = (v) => String(Math.round(v));
+  restore.push(
+    slider(group, "Size", `${KINDS[id].name} size`, 6, 100, DEFAULTS[id].radius, whole, (v) => setBody(id, "radius", v)),
+    slider(group, "Mass", `${KINDS[id].name} mass`, 10, 4000, DEFAULTS[id].mass, whole, (v) => setBody(id, "mass", v)),
+  );
+}
+$("orbit-defaults").addEventListener("click", () => restore.forEach((f) => f()));
 
 for (const [level, color] of LEVELS) {
   const li = document.createElement("li");

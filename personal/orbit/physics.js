@@ -8,11 +8,12 @@
 export const G = 14400;
 export const DT = 1 / 1200;            // simulated seconds per step
 export const STRENGTH = 65000;         // load at which a body breaks
-const STIFFNESS = 4e5;                 // contact spring
+const STIFFNESS = 4e5;                 // contact spring; heavy pairs get a stiffer one, see below
 const DAMPING = 0.2;                   // fraction of critical; the bounce loses roughly half its speed
 const FRICTION = 0.4;
 const DAMAGE_FLOOR = 0.15;             // knocks below this fraction of STRENGTH leave no mark
 
+// Mass and radius here are the starting values; the page's sliders change them in place.
 export const KINDS = {
   star: { name: "Star", mass: 1000, radius: 46 },
   planet: { name: "Planet", mass: 60, radius: 18 },
@@ -43,7 +44,8 @@ function accelerate(world) {
       const dx = b.x - a.x, dy = b.y - a.y;
       const r = Math.hypot(dx, dy) || 1e-6;
       const nx = dx / r, ny = dy / r;
-      const pull = (G * a.mass * b.mass) / (r * r);
+      // Once bodies overlap deeply, stop gravity growing toward infinity.
+      const pull = (G * a.mass * b.mass) / Math.max(r, (a.radius + b.radius) / 2) ** 2;
       let fx = nx * pull, fy = ny * pull;   // force on a; b gets the opposite
 
       const overlap = a.radius + b.radius - r;
@@ -52,7 +54,9 @@ function accelerate(world) {
       if (overlap > 0) {
         const reduced = (a.mass * b.mass) / (a.mass + b.mass);
         const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-        const force = Math.max(0, STIFFNESS * overlap + 2 * DAMPING * Math.sqrt(STIFFNESS * reduced) * closing);
+        const k = Math.max(STIFFNESS, 1200 * reduced);
+        const deep = Math.max(0, overlap - 0.6 * Math.min(a.radius, b.radius));   // bottoming out
+        const force = Math.max(0, k * (overlap + 10 * deep) + 2 * DAMPING * Math.sqrt(k * reduced) * closing);
 
         // Friction opposes the surfaces sliding past each other, and sets both bodies spinning.
         const tx = -ny, ty = nx;
@@ -113,6 +117,24 @@ export function step(world, dt = DT) {
     }
   }
   return ended;
+}
+
+// Slide overlapping bodies apart until they just touch, for when a body is resized on the spot.
+export function separate(world) {
+  const { bodies } = world;
+  for (let pass = 0; pass < 8; pass++) {
+    for (let i = 0; i < bodies.length; i++) {
+      for (let j = i + 1; j < bodies.length; j++) {
+        const a = bodies[i], b = bodies[j];
+        const dx = b.x - a.x, dy = b.y - a.y, r = Math.hypot(dx, dy) || 1e-6;
+        const overlap = a.radius + b.radius - r;
+        if (overlap <= 0) continue;
+        const share = overlap / r / (a.mass + b.mass);
+        a.x -= dx * share * b.mass; a.y -= dy * share * b.mass;
+        b.x += dx * share * a.mass; b.y += dy * share * a.mass;
+      }
+    }
+  }
 }
 
 export function centreOfMass(bodies) {

@@ -98,6 +98,61 @@
   margin-top: 0.75rem;
 }
 
+/* ---------- Settings ---------- */
+
+.settings {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  margin-bottom: 1.4rem;
+}
+
+#speed-setting {
+  width: min(100%, 340px);
+}
+
+.body-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1rem 1.5rem;
+  width: 100%;
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 3.2rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.setting input {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: 1.9rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.setting output {
+  grid-column: 3;
+  text-align: right;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.setting input:focus-visible {
+  outline: 2px solid var(--glitch-b);
+  outline-offset: 2px;
+}
+
+.setting-group .stress-name {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
 /* Shorter on phones, so there is always page left to scroll by. */
 @media (max-width: 640px) {
   #orbit-canvas {
