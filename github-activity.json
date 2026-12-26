@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-26T04:10:32Z",
+ "generated": "2026-12-26T23:40:29Z",
  "login": "JuicedCooky",
  "url": "https://github.com/JuicedCooky",
  "publicRepos": 29,
- "total": 547,
+ "total": 549,
  "start": "2025-12-21",
  "counts": [
   0,
@@ -17,8 +17,8 @@
   0,
   0,
   0,
-  8,
-  9,
+  7,
+  10,
   0,
   0,
   3,
@@ -38,8 +38,8 @@
   0,
   1,
   1,
-  2,
-  0,
+  1,
+  1,
   0,
   0,
   2,
@@ -156,8 +156,8 @@
   0,
   0,
   10,
-  32,
-  2,
+  31,
+  3,
   7,
   1,
   0,
@@ -349,8 +349,8 @@
   0,
   0,
   0,
-  3,
-  1,
+  2,
+  2,
   0,
   0,
   0,
@@ -375,7 +375,8 @@
   0,
   2,
   0,
-  4
+  4,
+  2
  ],
  "recent": [
   {
@@ -384,11 +385,24 @@
    "description": "",
    "language": "JavaScript",
    "stars": 0,
-   "pushedAt": "2026-12-26T04:07:28Z",
+   "pushedAt": "2026-12-26T23:39:39Z",
    "commit": {
-    "message": "Feature Controller Tray, Kawartha Waterfront Cottage and touch-player…",
-    "date": "2026-12-26T04:07:25Z",
-    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/d8c1df40ea773d457cf86ca68677fe3ffcb4932d"
+    "message": "Merge remote-tracking branch 'origin/main'",
+    "date": "2026-12-26T23:39:09Z",
+    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/01e384e712c059f86d662c19c2737d0767ba3f1c"
+   }
+  },
+  {
+   "name": "value_index",
+   "url": "https://github.com/JuicedCooky/value_index",
+   "description": "",
+   "language": "JavaScript",
+   "stars": 0,
+   "pushedAt": "2026-12-26T22:14:19Z",
+   "commit": {
+    "message": "data: refresh public/data (sample, 2026-12-21)",
+    "date": "2026-12-21T15:30:22Z",
+    "url": "https://github.com/JuicedCooky/value_index/commit/2e08774056676e464ee24ac20ace7f9fd889ca16"
    }
   },
   {
@@ -415,19 +429,6 @@
     "message": "Update README for tray toggle, touch UI, live settings",
     "date": "2026-12-26T03:27:45Z",
     "url": "https://github.com/JuicedCooky/controller-to-mouse/commit/aafbdb908f45089f4f155ee2aa0ca49c09d70a49"
-   }
-  },
-  {
-   "name": "value_index",
-   "url": "https://github.com/JuicedCooky/value_index",
-   "description": "",
-   "language": "JavaScript",
-   "stars": 0,
-   "pushedAt": "2026-12-26T00:35:03Z",
-   "commit": {
-    "message": "data: refresh public/data (sample, 2026-12-21)",
-    "date": "2026-12-21T15:30:22Z",
-    "url": "https://github.com/JuicedCooky/value_index/commit/2e08774056676e464ee24ac20ace7f9fd889ca16"
    }
   },
   {
