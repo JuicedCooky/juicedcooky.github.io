@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------
    Every other project, for the full archive at /projects/.
    Generated from the Projects section of the resume (original/resume_og.tex);
-   wording kept as written there. The two featured projects with full
+   wording kept as written there. The featured projects with full
    detail live in projects-data.js.
 
    Each project:
@@ -25,23 +25,6 @@ export const ARCHIVE = [
     ],
     "tags": [
       "android"
-    ],
-    "links": []
-  },
-  {
-    "name": "touch-player",
-    "tech": "Tauri 2, Rust, libmpv, JavaScript",
-    "date": "Oct. 2026 - Nov. 2026",
-    "bullets": [
-      "Built a touch-first Windows video player using Tauri 2 and libmpv, rendering native hardware-decoded video under a transparent WebView2 UI with a full HTML/CSS control overlay.",
-      "Diagnosed a native access-violation crash in a third-party Tauri/libmpv plugin by isolating it to its node-format property conversion, and resolved it by reading mpv's track list as JSON text instead.",
-      "Implemented touch gesture recognition using the Pointer Events API (tap, double-tap zones, swipe) with movement/timing thresholds and pointer capture, plus a full-screen editor for resizing the double-tap zones.",
-      "Designed a drag-and-drop layout editor where UI sections snap to 9 screen anchor points, avoid overlap, and retain their anchoring under window resizing via a free-space-fraction position model.",
-      "Built a two-level sizing system (section stretch times per-button width/height factors) using CSS zoom and custom properties, with containment checks preventing buttons from overflowing their section.",
-      "Implemented a draft/commit settings system (Confirm/Cancel/Reset) with validated localStorage persistence and migration of older saved formats, then packaged the app into NSIS and MSI installers bundling the native libmpv DLLs."
-    ],
-    "tags": [
-      "desktop"
     ],
     "links": []
   },
@@ -245,6 +228,9 @@ export const ARCHIVE = [
 export const FEATURED_TAGS = {
   gta_livability_index: ["web"],
   continual_learning_thesis: ["ml"],
+  controller_tray: ["desktop"],
+  kawartha_waterfront_cottage: ["web"],
+  touch_player: ["desktop"],
 };
 
 export const FILTERS = [
