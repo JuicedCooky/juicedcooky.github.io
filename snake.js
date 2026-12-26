@@ -21,6 +21,7 @@ const COLLIDERS = [
   ".contact-panel",
   ".dossier",
   ".paper",
+  ".gh-panel",
   ".project-btn",
   ".snake-toggle",
   ".theme-toggle",

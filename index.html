@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261225-5" />
+  <link rel="stylesheet" href="style.css?v=20261226-2" />
 </head>
 <body>
   <div id="tones" aria-hidden="true">
@@ -218,7 +218,56 @@
       </div>
     </section>
 
-    <div class="ticker" data-text="05 // CONTACT // OPEN CHANNEL" aria-hidden="true"></div>
+    <div class="ticker" data-text="05 // ACTIVITY // GITHUB LOG" aria-hidden="true"></div>
+
+    <section id="activity" class="activity" data-section="activity" aria-labelledby="activity-title">
+      <div class="section-head">
+        <h2 id="activity-title" class="section-title">Activity</h2>
+        <p class="section-sub">// GITHUB LOG // <span class="accent" id="gh-updated">SYNCING</span></p>
+      </div>
+
+      <article class="gh-panel brackets" id="gh-panel">
+        <div class="gh-head">
+          <div>
+            <p class="gh-kicker">Public contributions // last 12 months</p>
+            <a class="gh-login" id="gh-login" href="https://github.com/JuicedCooky" target="_blank" rel="noopener">@JuicedCooky</a>
+          </div>
+          <a class="action" id="gh-profile" href="https://github.com/JuicedCooky" target="_blank" rel="noopener">View GitHub profile</a>
+        </div>
+
+        <ul class="gh-stats" id="gh-stats"></ul>
+
+        <div class="gh-cal-wrap">
+          <div class="gh-cal-scroll" id="gh-cal-scroll">
+            <div class="gh-cal" id="gh-cal" role="img"></div>
+          </div>
+          <div class="gh-legend" aria-hidden="true">
+            <span>Less</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>More</span>
+          </div>
+          <div class="gh-tip" id="gh-tip" role="status" hidden></div>
+        </div>
+
+        <details class="gh-table">
+          <summary>Monthly totals as a table</summary>
+          <table id="gh-months"><thead><tr><th scope="col">Month</th><th scope="col">Contributions</th><th scope="col">Active days</th></tr></thead><tbody></tbody></table>
+        </details>
+
+        <div class="gh-lower">
+          <div>
+            <h3 class="gh-label">Recently pushed</h3>
+            <ol class="gh-repos" id="gh-repos"></ol>
+          </div>
+          <div>
+            <h3 class="gh-label">Main language <span class="accent" id="gh-lang-scope"></span></h3>
+            <ol class="gh-langs" id="gh-langs"></ol>
+          </div>
+        </div>
+
+        <p class="gh-error" id="gh-error" hidden>Activity couldn't load right now. It's all on <a href="https://github.com/JuicedCooky" target="_blank" rel="noopener">GitHub</a>.</p>
+      </article>
+    </section>
+
+    <div class="ticker" data-text="06 // CONTACT // OPEN CHANNEL" aria-hidden="true"></div>
 
     <section id="contact" class="contact" data-section="contact" aria-labelledby="contact-title">
       <div class="section-head">
@@ -262,8 +311,9 @@
   <script type="module" src="burger.js?v=20261221-3"></script>
   <script type="module" src="projects.js?v=20261225-8"></script>
   <script type="module" src="research.js?v=20261223-8"></script>
+  <script type="module" src="activity.js?v=20261226-1"></script>
   <script type="module" src="skills.js?v=20261225-7"></script>
-  <script type="module" src="snake.js?v=20261225-4"></script>
+  <script type="module" src="snake.js?v=20261226-1"></script>
   <script type="module" src="sections.js?v=20261221-3"></script>
 </body>
 </html>
