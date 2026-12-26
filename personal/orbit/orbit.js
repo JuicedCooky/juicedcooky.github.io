@@ -1,7 +1,7 @@
 // Orbit slingshot: input, drawing and readouts. The physics is in physics.js.
 import {
-  G, DT, KINDS, makeBody, makeWorld, cloneWorld, step, load, centreOfMass, zeroDrift, separate, circularSpeed, classify,
-} from "./physics.js?v=20261226-2";
+  G, DT, KINDS, LIMITS, HORIZON, isHole, captureDistance, makeBody, makeWorld, cloneWorld, step, load, STRENGTH, centreOfMass, zeroDrift, separate, circularSpeed, classify,
+} from "./physics.js?v=20261226-3";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("orbit-canvas");
@@ -30,6 +30,7 @@ let speed = 1;
 let world, carry = 0, time = 0, chaos = false, paused = false, visible = true;
 let aim = null;                   // { start, now, preview } while a shot is being lined up
 let trails = {}, stress = {}, cracks = {}, breaking = {}, debris = [], lost = new Set();
+let eaten = new Set(), ghosts = [];   // black hole victims, and their last moments
 let camera = { x: 0, y: 0, zoom: 1 };
 let size = { w: 0, h: 0, dpr: 1 };
 let slowFor = 0, shake = 0, message = "";
@@ -49,12 +50,15 @@ function add(body) {
   cracks[body.id] = [];
   delete breaking[body.id];
   lost.delete(body.id);
+  eaten.delete(body.id);
 }
 
 function reset() {
   world = makeWorld();
   trails = {}; stress = {}; cracks = {}; breaking = {}; debris = [];
   lost = new Set();
+  eaten = new Set();
+  ghosts = [];
   slowFor = shake = 0;
   message = "";
   camera = { x: 0, y: 0, zoom: 1 };
@@ -141,7 +145,19 @@ function advance(seconds) {
         if (c) crack(b, c, c.a === b ? 1 : -1, 1.6);
       }
     }
+    for (const b of world.bodies.filter((k) => k.swallowed)) swallow(b);
     moveDebris(DT);
+  }
+
+  for (const g of ghosts) g.left -= seconds * Math.max(1, speed);
+  ghosts = ghosts.filter((g) => g.left > 0);
+  for (const b of world.bodies) {
+    // Bodies near a black hole are strained by it: stretched, and stressed on the near side.
+    const h = nearestHole(b);
+    b.tide = h ? Math.max(0, 1 - (Math.hypot(h.x - b.x, h.y - b.y) - captureDistance(b)) / 150) : 0;
+    if (!b.tide) continue;
+    b.tideAngle = Math.atan2(h.y - b.y, h.x - b.x);
+    stress[b.id][h.id] = { force: b.tide ** 2 * STRENGTH * 2 * b.radius, angle: b.tideAngle - b.angle };
   }
 
   for (const id in breaking) {
@@ -195,6 +211,34 @@ function crack(body, c, side, boost = 1) {
   if (cracks[body.id].length > 60) cracks[body.id].splice(0, cracks[body.id].length - 60);
 }
 
+function nearestHole(b) {
+  if (b.hole) return null;
+  const from = (h) => Math.hypot(h.x - b.x, h.y - b.y);
+  return world.bodies.filter((h) => h.hole).sort((p, q) => from(p) - from(q))[0];
+}
+
+function dropContacts(id) {
+  for (const [key, c] of world.contacts) if (c.a.id === id || c.b.id === id) world.contacts.delete(key);
+}
+
+function swallow(b) {
+  const h = get(b.swallowed);
+  // The hole takes on the victim's momentum, so it doesn't coast away after its last meal.
+  const m = h.mass + b.mass;
+  h.vx = (h.vx * h.mass + b.vx * b.mass) / m;
+  h.vy = (h.vy * h.mass + b.vy * b.mass) / m;
+  world.bodies = world.bodies.filter((k) => k !== b);
+  dropContacts(b.id);
+  zeroDrift(world);
+  delete breaking[b.id];
+  world.ready = false;
+  lost.add(b.id);
+  eaten.add(b.id);
+  ghosts.push({ id: b.id, host: h.id, radius: b.hole ? HORIZON : b.radius, dx: b.x - h.x, dy: b.y - h.y, left: 0.6 });
+  message = b.hole ? "Black holes merged" : `${KINDS[b.id].name} swallowed`;
+  if (!reduceMotion) shake = 6;
+}
+
 function burst(id) {
   const b = get(id);
   delete breaking[id];
@@ -227,7 +271,7 @@ function moveDebris(dt) {
   for (const d of debris) {
     for (const b of world.bodies) {
       const dx = b.x - d.x, dy = b.y - d.y, r2 = dx * dx + dy * dy;
-      if (r2 < (b.radius * 0.9) ** 2 && !breaking[b.id]) d.life = 0;
+      if (r2 < (b.hole ? HORIZON : b.radius * 0.9) ** 2 && !breaking[b.id]) d.life = 0;
       const k = (G * b.mass) / Math.pow(r2 + 100, 1.5);
       d.vx += dx * k * dt;
       d.vy += dy * k * dt;
@@ -270,10 +314,21 @@ function draw() {
   ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
   ctx.fillStyle = "#0b1118";
   ctx.fillRect(0, 0, size.w, size.h);
+  const holes = world.bodies.filter((b) => b.hole).map((b) => [
+    size.w / 2 + (b.x - camera.x) * scale, size.h / 2 + (b.y - camera.y) * scale,
+  ]);
   for (const [x, y, r, o] of STARS) {
+    let sx = x * size.w, sy = y * size.h;
+    for (const [hx, hy] of holes) {
+      // Gravitational lensing: light passing a point mass appears pushed out from it.
+      const d = Math.hypot(sx - hx, sy - hy) || 1;
+      const k = (1 + Math.sqrt(1 + (4 * (HORIZON * 3 * scale) ** 2) / (d * d))) / 2;
+      sx = hx + (sx - hx) * k;
+      sy = hy + (sy - hy) * k;
+    }
     ctx.fillStyle = `rgba(227,233,239,${o})`;
     ctx.beginPath();
-    ctx.arc(x * size.w, y * size.h, r, 0, 7);
+    ctx.arc(sx, sy, r, 0, 7);
     ctx.fill();
   }
   ctx.translate(size.w / 2 + (Math.random() - 0.5) * shake, size.h / 2 + (Math.random() - 0.5) * shake);
@@ -283,7 +338,9 @@ function draw() {
   ctx.lineCap = ctx.lineJoin = "round";
   for (const id in trails) drawTrail(id, scale);
   if (aim) drawAim(scale);
-  for (const b of world.bodies) drawBody(b, scale);
+  for (const b of world.bodies) if (!b.hole) drawBody(b, scale);
+  for (const g of ghosts) drawGhost(g);
+  for (const b of world.bodies) if (b.hole) drawHole(b, scale);
   for (const d of debris) {
     ctx.save();
     ctx.translate(d.x, d.y);
@@ -309,6 +366,55 @@ function drawTrail(id, scale) {
     ctx.lineTo(t[i].x, t[i].y);
     ctx.stroke();
   }
+}
+
+function drawHole(b, scale) {
+  const spin = reduceMotion ? 0 : time * 2.5;
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  const glow = ctx.createRadialGradient(0, 0, HORIZON, 0, 0, HORIZON * 3.4);
+  glow.addColorStop(0, `rgba(${TRAIL[b.id]},0.55)`);
+  glow.addColorStop(0.35, `rgba(${TRAIL[b.id]},0.18)`);
+  glow.addColorStop(1, `rgba(${TRAIL[b.id]},0)`);
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(0, 0, HORIZON * 3.4, 0, 7);
+  ctx.fill();
+  // Streaks of the disc, the inner ones turning faster.
+  ctx.lineCap = "round";
+  for (let i = 0; i < 9; i++) {
+    const r = HORIZON * (1.25 + i * 0.17), a = i * 2.4 + spin * (10 / (i + 5));
+    ctx.strokeStyle = i % 3 ? `rgba(${TRAIL[b.id]},${0.75 - i * 0.07})` : `rgba(255,255,255,${0.7 - i * 0.07})`;
+    ctx.lineWidth = HORIZON * 0.09;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, a, a + 2.2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#000";
+  ctx.beginPath();
+  ctx.arc(0, 0, HORIZON, 0, 7);
+  ctx.fill();
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 1.8 / scale;
+  ctx.stroke();
+  ctx.restore();
+}
+
+// A swallowed body, drawn as a thinning thread winding into the hole.
+function drawGhost(g) {
+  const h = get(g.host);
+  if (!h) return;
+  const f = g.left / 0.6, turn = (1 - f) * 2.5;
+  ctx.save();
+  ctx.translate(h.x, h.y);
+  ctx.rotate(Math.atan2(g.dy, g.dx) + turn);
+  ctx.translate(Math.hypot(g.dx, g.dy) * f, 0);
+  ctx.scale(g.radius * f * 1.6, g.radius * f * f * 0.5);
+  ctx.fillStyle = COLORS[g.id];
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, 7);
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawBody(b, scale) {
@@ -345,7 +451,12 @@ function drawBody(b, scale) {
   ctx.translate(b.x, b.y);
   ctx.rotate(b.angle);
   const main = marks.reduce((m, s) => (!m || s.force > m.force ? s : m), null);
-  if (main) {
+  if (b.tide) {
+    const q = 1 + b.tide ** 2 * 0.9;
+    ctx.rotate(b.tideAngle - b.angle);
+    ctx.scale(q, 1 / q);
+    ctx.rotate(b.angle - b.tideAngle);
+  } else if (main) {
     // Squash toward the contact (exaggerated), keeping the contact point where it is.
     const q = Math.min(0.16, load(b, main.force) * 0.14);
     ctx.rotate(main.angle);
@@ -448,11 +559,12 @@ function predict() {
   w.bodies.push(planet);
   zeroDrift(w);
   aim.course = classify(star, planet);
+  aim.hole = w.bodies.some((b) => b.hole);
   const path = [[planet.x, planet.y]];
   let hit = false;
   for (let i = 1; i <= 1400 && !hit; i++) {
     step(w, 1 / 400);
-    hit = [...w.contacts.values()].some((c) => c.a === planet || c.b === planet);
+    hit = planet.swallowed || [...w.contacts.values()].some((c) => c.a === planet || c.b === planet);
     if (i % 5 === 0 || hit) path.push([planet.x, planet.y]);
   }
   aim.preview = { path, hit };
@@ -498,13 +610,19 @@ function describe() {
   const star = get("star"), planet = get("planet");
   if (aim) {
     const speed = Math.round(Math.hypot(...Object.values(shot())));
+    if (aim.hole) return `Launch speed ${speed} // Nothing escapes a black hole`;
     if (get("third")) return `Launch speed ${speed} // ${aim.preview.hit ? "On course to hit" : "Three bodies, good luck"}`;
     const { type, e } = aim.course;
     const names = { impact: "On course to hit", escape: "Will escape", orbit: e < 0.08 ? "Near-circular orbit" : "Stable oval orbit" };
     return `Launch speed ${speed} // ${names[type]}`;
   }
   if (Object.keys(breaking).length) return "Structural failure";
+  if (world.bodies.some((b) => b.hole)) {
+    if (world.bodies.length === 1) return message ? `${message} // Nothing left. Launch another?` : "Black hole // Feed it a planet";
+    return message || "Black hole // Nothing escapes";
+  }
   if (message) return message;
+  if (!star) return "Drag anywhere to launch a planet";
   if (world.contacts.size) return "Contact";
   if (!planet) return get("third") ? "Two stars, no planet. Drag to launch one" : "Drag anywhere to launch a planet";
   if (get("third")) return "Three bodies // No simple formula predicts this";
@@ -534,7 +652,7 @@ function readouts() {
     const color = [...LEVELS].reverse().find(([v]) => l >= v * 0.95)?.[1] || LEVELS[0][1];
     bar.style.width = `${Math.min(100, l * 100)}%`;
     bar.style.background = color;
-    const condition = !b ? "Destroyed" : breaking[id] ? "Failing" : cracks[id].length ? "Cracked" : "Intact";
+    const condition = !b ? (eaten.has(id) ? "Swallowed" : "Destroyed") : b.hole ? "Black hole" : breaking[id] ? "Failing" : cracks[id].length ? "Cracked" : "Intact";
     setText(state, b ? `${condition} // ${Math.round(l * 100)}%` : condition);
   }
 }
@@ -598,6 +716,19 @@ function setBody(id, key, value) {
   const b = get(id);
   if (!b) return;
   b[key] = value;
+  const was = b.hole;
+  b.hole = isHole(b);
+  if (b.hole && !was) {
+    dropContacts(id);
+    delete breaking[id];
+    b.broken = false;
+    b.damage = b.tide = 0;
+    cracks[id] = [];
+    stress[id] = {};
+    message = "";
+    setPaused(false);
+    if (!reduceMotion) shake = 10;
+  }
   if (key === "radius") separate(world);
   zeroDrift(world);
   world.ready = false;
@@ -613,8 +744,8 @@ for (const id of ["star", "planet", "third"]) {
   $("body-settings").append(group);
   const whole = (v) => String(Math.round(v));
   restore.push(
-    slider(group, "Size", `${KINDS[id].name} size`, 6, 100, DEFAULTS[id].radius, whole, (v) => setBody(id, "radius", v)),
-    slider(group, "Mass", `${KINDS[id].name} mass`, 10, 4000, DEFAULTS[id].mass, whole, (v) => setBody(id, "mass", v)),
+    slider(group, "Size", `${KINDS[id].name} size`, ...LIMITS.radius, DEFAULTS[id].radius, whole, (v) => setBody(id, "radius", v)),
+    slider(group, "Mass", `${KINDS[id].name} mass`, ...LIMITS.mass, DEFAULTS[id].mass, whole, (v) => setBody(id, "mass", v)),
   );
 }
 $("orbit-defaults").addEventListener("click", () => restore.forEach((f) => f()));

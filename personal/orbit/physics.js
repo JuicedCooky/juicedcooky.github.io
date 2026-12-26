@@ -20,9 +20,17 @@ export const KINDS = {
   third: { name: "Third body", mass: 500, radius: 34 },
 };
 
+export const LIMITS = { radius: [6, 100], mass: [10, 4000] };
+
+// Easter egg: the heaviest possible body at the smallest possible size is a black hole.
+export const HORIZON = 20;             // drawn larger than the body itself so it can be seen
+const HOLE_DRAG = 0.6;                 // per second; real orbits this wide would not decay, but these do
+export const isHole = ({ mass, radius }) => mass >= LIMITS.mass[1] * 0.995 && radius <= LIMITS.radius[0] * 1.01;
+export const captureDistance = (b) => HORIZON + (b.hole ? 0 : b.radius * 0.6);
+
 export function makeBody(id, x, y, vx = 0, vy = 0) {
   const { mass, radius } = KINDS[id];
-  return { id, mass, radius, x, y, vx, vy, ax: 0, ay: 0, angle: 0, spin: 0, damage: 0, broken: false };
+  return { id, mass, radius, x, y, vx, vy, ax: 0, ay: 0, angle: 0, spin: 0, damage: 0, broken: false, hole: isHole(KINDS[id]) };
 }
 
 // `contacts` maps "idA|idB" to { a, b, force, peak, nx, ny }; the normal points from a to b.
@@ -51,7 +59,7 @@ function accelerate(world) {
       const overlap = a.radius + b.radius - r;
       const key = `${a.id}|${b.id}`;
       const touching = contacts.get(key);
-      if (overlap > 0) {
+      if (overlap > 0 && !a.hole && !b.hole) {   // nothing bounces off a black hole
         const reduced = (a.mass * b.mass) / (a.mass + b.mass);
         const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         const k = Math.max(STIFFNESS, 1200 * reduced);
@@ -84,6 +92,23 @@ function accelerate(world) {
 // Share of its strength a body is using under a contact force. 1 or more breaks it.
 export const load = (body, force) => force / (2 * body.radius) / STRENGTH;
 
+// Black holes drain the motion of everything else, so orbits spiral in, then swallow what gets close.
+// A swallowed body is only marked here; the page removes it.
+function feedHoles(world, dt) {
+  const { bodies } = world;
+  for (const h of bodies) {
+    if (!h.hole || h.swallowed) continue;
+    for (const b of bodies) {
+      if (b === h || b.swallowed) continue;
+      const lost = (1 - Math.exp(-HOLE_DRAG * dt)) / (h.mass + b.mass);
+      const dvx = (b.vx - h.vx) * lost, dvy = (b.vy - h.vy) * lost;
+      b.vx -= dvx * h.mass; b.vy -= dvy * h.mass;
+      h.vx += dvx * b.mass; h.vy += dvy * b.mass;
+      if (Math.hypot(b.x - h.x, b.y - h.y) < captureDistance(b)) b.swallowed = h.id;
+    }
+  }
+}
+
 // Kick, drift, kick. Returns the contacts that ended during this step.
 export function step(world, dt = DT) {
   const { bodies, contacts } = world;
@@ -104,6 +129,7 @@ export function step(world, dt = DT) {
   }
   accelerate(world);
   kick();
+  feedHoles(world, dt);
 
   for (const c of contacts.values()) {
     for (const b of [c.a, c.b]) if (load(b, c.force) >= 1) b.broken = true;
@@ -128,7 +154,7 @@ export function separate(world) {
         const a = bodies[i], b = bodies[j];
         const dx = b.x - a.x, dy = b.y - a.y, r = Math.hypot(dx, dy) || 1e-6;
         const overlap = a.radius + b.radius - r;
-        if (overlap <= 0) continue;
+        if (overlap <= 0 || a.hole || b.hole) continue;
         const share = overlap / r / (a.mass + b.mass);
         a.x -= dx * share * b.mass; a.y -= dy * share * b.mass;
         b.x += dx * share * a.mass; b.y += dy * share * a.mass;
