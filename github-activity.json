@@ -1,18 +1,11 @@
 {
- "generated": "2026-12-26T23:40:29Z",
+ "generated": "2026-12-27T13:23:27Z",
  "login": "JuicedCooky",
  "url": "https://github.com/JuicedCooky",
  "publicRepos": 29,
- "total": 549,
- "start": "2025-12-21",
+ "total": 550,
+ "start": "2025-12-28",
  "counts": [
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
   0,
   0,
   0,
@@ -376,33 +369,47 @@
   2,
   0,
   4,
-  2
+  3,
+  0
  ],
  "recent": [
-  {
-   "name": "juicedcooky.github.io",
-   "url": "https://github.com/JuicedCooky/juicedcooky.github.io",
-   "description": "",
-   "language": "JavaScript",
-   "stars": 0,
-   "pushedAt": "2026-12-26T23:39:39Z",
-   "commit": {
-    "message": "Merge remote-tracking branch 'origin/main'",
-    "date": "2026-12-26T23:39:09Z",
-    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/01e384e712c059f86d662c19c2737d0767ba3f1c"
-   }
-  },
   {
    "name": "value_index",
    "url": "https://github.com/JuicedCooky/value_index",
    "description": "",
    "language": "JavaScript",
    "stars": 0,
-   "pushedAt": "2026-12-26T22:14:19Z",
+   "pushedAt": "2026-12-27T07:46:47Z",
    "commit": {
     "message": "data: refresh public/data (sample, 2026-12-21)",
     "date": "2026-12-21T15:30:22Z",
     "url": "https://github.com/JuicedCooky/value_index/commit/2e08774056676e464ee24ac20ace7f9fd889ca16"
+   }
+  },
+  {
+   "name": "fire_route",
+   "url": "https://github.com/JuicedCooky/fire_route",
+   "description": "",
+   "language": "HTML",
+   "stars": 0,
+   "pushedAt": "2026-12-27T03:38:25Z",
+   "commit": {
+    "message": "Automated weekly review update [main]",
+    "date": "2026-12-27T03:38:23Z",
+    "url": "https://github.com/JuicedCooky/fire_route/commit/ed6249e2ac8e9b5156406599b415b168362d6f82"
+   }
+  },
+  {
+   "name": "juicedcooky.github.io",
+   "url": "https://github.com/JuicedCooky/juicedcooky.github.io",
+   "description": "",
+   "language": "JavaScript",
+   "stars": 0,
+   "pushedAt": "2026-12-27T00:59:56Z",
+   "commit": {
+    "message": "Keep expanded Gunpla photos inside the viewer",
+    "date": "2026-12-27T00:59:55Z",
+    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/b5285dd2ec3ac876850d37ecb87cf3df2e715ca5"
    }
   },
   {
@@ -429,19 +436,6 @@
     "message": "Update README for tray toggle, touch UI, live settings",
     "date": "2026-12-26T03:27:45Z",
     "url": "https://github.com/JuicedCooky/controller-to-mouse/commit/aafbdb908f45089f4f155ee2aa0ca49c09d70a49"
-   }
-  },
-  {
-   "name": "fire_route",
-   "url": "https://github.com/JuicedCooky/fire_route",
-   "description": "",
-   "language": "HTML",
-   "stars": 0,
-   "pushedAt": "2026-12-20T02:57:46Z",
-   "commit": {
-    "message": "Automated weekly review update [main]",
-    "date": "2026-12-20T02:57:43Z",
-    "url": "https://github.com/JuicedCooky/fire_route/commit/6574ce0bb3fc596d55f7dfab6e829ef90c273e2e"
    }
   },
   {
