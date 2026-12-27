@@ -741,6 +741,9 @@
   margin: auto;
   padding: 0;
   border: 0;
+  /* The frame's height is capped to fit the screen, so nothing needs to scroll;
+     visible overflow keeps the corner brackets from adding a scrollbar. */
+  overflow: visible;
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono);
@@ -779,17 +782,23 @@
   gap: 0.6rem;
 }
 
+/* The frame has a fixed height (capped so the caption always fits on short screens),
+   and the photo fills it absolutely and scales down to fit, whatever its size. */
 .viewer-frame {
+  position: relative;
   display: grid;
   place-items: center;
-  height: min(68dvh, 720px);
+  height: min(68dvh, 720px, 100dvh - 15rem);
+  min-height: 200px;
   touch-action: pan-y;
   user-select: none;
 }
 
 .viewer-frame img {
-  max-width: 100%;
-  max-height: 100%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
@@ -862,6 +871,6 @@
   .viewer-nav.next { right: 0.25rem; }
 
   .viewer-frame {
-    height: min(60dvh, 560px);
+    height: min(60dvh, 560px, 100dvh - 14rem);
   }
 }
