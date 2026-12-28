@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T13:23:27Z",
+ "generated": "2026-12-28T16:45:06Z",
  "login": "JuicedCooky",
  "url": "https://github.com/JuicedCooky",
  "publicRepos": 29,
@@ -370,6 +370,7 @@
   0,
   4,
   3,
+  0,
   0
  ],
  "recent": [
@@ -379,11 +380,24 @@
    "description": "",
    "language": "JavaScript",
    "stars": 0,
-   "pushedAt": "2026-12-27T07:46:47Z",
+   "pushedAt": "2026-12-28T10:41:32Z",
    "commit": {
     "message": "data: refresh public/data (sample, 2026-12-21)",
     "date": "2026-12-21T15:30:22Z",
     "url": "https://github.com/JuicedCooky/value_index/commit/2e08774056676e464ee24ac20ace7f9fd889ca16"
+   }
+  },
+  {
+   "name": "juicedcooky.github.io",
+   "url": "https://github.com/JuicedCooky/juicedcooky.github.io",
+   "description": "",
+   "language": "JavaScript",
+   "stars": 0,
+   "pushedAt": "2026-12-27T13:23:28Z",
+   "commit": {
+    "message": "Update GitHub activity",
+    "date": "2026-12-27T13:23:27Z",
+    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/a79664fe0175ac9857484f31a387404299e346dc"
    }
   },
   {
@@ -397,19 +411,6 @@
     "message": "Automated weekly review update [main]",
     "date": "2026-12-27T03:38:23Z",
     "url": "https://github.com/JuicedCooky/fire_route/commit/ed6249e2ac8e9b5156406599b415b168362d6f82"
-   }
-  },
-  {
-   "name": "juicedcooky.github.io",
-   "url": "https://github.com/JuicedCooky/juicedcooky.github.io",
-   "description": "",
-   "language": "JavaScript",
-   "stars": 0,
-   "pushedAt": "2026-12-27T00:59:56Z",
-   "commit": {
-    "message": "Keep expanded Gunpla photos inside the viewer",
-    "date": "2026-12-27T00:59:55Z",
-    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/b5285dd2ec3ac876850d37ecb87cf3df2e715ca5"
    }
   },
   {
