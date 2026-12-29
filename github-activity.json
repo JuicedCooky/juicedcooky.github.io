@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-28T16:45:06Z",
+ "generated": "2026-12-29T15:04:32Z",
  "login": "JuicedCooky",
  "url": "https://github.com/JuicedCooky",
- "publicRepos": 29,
- "total": 550,
+ "publicRepos": 30,
+ "total": 551,
  "start": "2025-12-28",
  "counts": [
   0,
@@ -366,10 +366,11 @@
   0,
   0,
   0,
-  2,
+  3,
   0,
   4,
   3,
+  0,
   0,
   0
  ],
@@ -380,11 +381,24 @@
    "description": "",
    "language": "JavaScript",
    "stars": 0,
-   "pushedAt": "2026-12-28T10:41:32Z",
+   "pushedAt": "2026-12-29T11:40:57Z",
    "commit": {
-    "message": "data: refresh public/data (sample, 2026-12-21)",
-    "date": "2026-12-21T15:30:22Z",
-    "url": "https://github.com/JuicedCooky/value_index/commit/2e08774056676e464ee24ac20ace7f9fd889ca16"
+    "message": "data: refresh public/data (sample, 2026-12-28)",
+    "date": "2026-12-28T16:45:34Z",
+    "url": "https://github.com/JuicedCooky/value_index/commit/60f179ca7cb480d7fed399af62c58119974bf812"
+   }
+  },
+  {
+   "name": "lottery-tray-scanner",
+   "url": "https://github.com/JuicedCooky/lottery-tray-scanner",
+   "description": "",
+   "language": "JavaScript",
+   "stars": 0,
+   "pushedAt": "2026-12-29T00:12:25Z",
+   "commit": {
+    "message": "Fit the scanner to trays photographed from behind the counter",
+    "date": "2026-12-29T00:12:24Z",
+    "url": "https://github.com/JuicedCooky/lottery-tray-scanner/commit/5ef1f558829273c66eb2d350429be6a16b170531"
    }
   },
   {
@@ -393,11 +407,11 @@
    "description": "",
    "language": "JavaScript",
    "stars": 0,
-   "pushedAt": "2026-12-27T13:23:28Z",
+   "pushedAt": "2026-12-28T16:45:08Z",
    "commit": {
     "message": "Update GitHub activity",
-    "date": "2026-12-27T13:23:27Z",
-    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/a79664fe0175ac9857484f31a387404299e346dc"
+    "date": "2026-12-28T16:45:06Z",
+    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/edee78902f36b967494a03c1b57fe93c2d9e1cb7"
    }
   },
   {
@@ -438,25 +452,12 @@
     "date": "2026-12-26T03:27:45Z",
     "url": "https://github.com/JuicedCooky/controller-to-mouse/commit/aafbdb908f45089f4f155ee2aa0ca49c09d70a49"
    }
-  },
-  {
-   "name": "receipt-scanner",
-   "url": "https://github.com/JuicedCooky/receipt-scanner",
-   "description": "",
-   "language": "HTML",
-   "stars": 0,
-   "pushedAt": "2026-12-19T19:22:37Z",
-   "commit": {
-    "message": "Download the sheet as an Excel file; flag TYC numbers that aren't 11 …",
-    "date": "2026-12-19T19:22:36Z",
-    "url": "https://github.com/JuicedCooky/receipt-scanner/commit/6b130fa1ae79aa1ac1a7b97a86b6037f3c676561"
-   }
   }
  ],
  "languages": [
   {
    "name": "JavaScript",
-   "repos": 7
+   "repos": 8
   },
   {
    "name": "Python",
@@ -479,5 +480,5 @@
    "repos": 2
   }
  ],
- "languageScope": 29
+ "languageScope": 30
 }
