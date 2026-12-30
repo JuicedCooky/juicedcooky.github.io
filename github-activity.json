@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T15:04:32Z",
+ "generated": "2026-12-30T14:24:00Z",
  "login": "JuicedCooky",
  "url": "https://github.com/JuicedCooky",
  "publicRepos": 30,
@@ -372,6 +372,7 @@
   3,
   0,
   0,
+  0,
   0
  ],
  "recent": [
@@ -381,11 +382,24 @@
    "description": "",
    "language": "JavaScript",
    "stars": 0,
-   "pushedAt": "2026-12-29T11:40:57Z",
+   "pushedAt": "2026-12-30T07:17:20Z",
    "commit": {
     "message": "data: refresh public/data (sample, 2026-12-28)",
     "date": "2026-12-28T16:45:34Z",
     "url": "https://github.com/JuicedCooky/value_index/commit/60f179ca7cb480d7fed399af62c58119974bf812"
+   }
+  },
+  {
+   "name": "juicedcooky.github.io",
+   "url": "https://github.com/JuicedCooky/juicedcooky.github.io",
+   "description": "",
+   "language": "JavaScript",
+   "stars": 0,
+   "pushedAt": "2026-12-29T15:04:33Z",
+   "commit": {
+    "message": "Update GitHub activity",
+    "date": "2026-12-29T15:04:32Z",
+    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/83b4c0771162b6ac7071e94b4ac1af1e90f13e5a"
    }
   },
   {
@@ -399,19 +413,6 @@
     "message": "Fit the scanner to trays photographed from behind the counter",
     "date": "2026-12-29T00:12:24Z",
     "url": "https://github.com/JuicedCooky/lottery-tray-scanner/commit/5ef1f558829273c66eb2d350429be6a16b170531"
-   }
-  },
-  {
-   "name": "juicedcooky.github.io",
-   "url": "https://github.com/JuicedCooky/juicedcooky.github.io",
-   "description": "",
-   "language": "JavaScript",
-   "stars": 0,
-   "pushedAt": "2026-12-28T16:45:08Z",
-   "commit": {
-    "message": "Update GitHub activity",
-    "date": "2026-12-28T16:45:06Z",
-    "url": "https://github.com/JuicedCooky/juicedcooky.github.io/commit/edee78902f36b967494a03c1b57fe93c2d9e1cb7"
    }
   },
   {
